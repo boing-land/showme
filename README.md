@@ -12,12 +12,20 @@
 2. Choose **Make my own** for a blank guide or tap an example to adapt it. Only the guide you save goes on your first sheet.
 3. Name your guide. Use **Offline text** for a short note or **Direct link** for a video or manual. ShowMe picks a matching icon when it can. Tap the symbol to search or browse by category. Uncheck **Print icon on label** to leave it off.
 4. Choose **Save guide**. Use **Add guide** for another label.
-5. Choose **Medium** or **Large** to print the guide name. Set the number of copies and the paper. Select **Download PDF** and print at actual size.
+5. Choose **Medium** or **Large** to print the guide name. Set the number of copies and the paper. Choose **Print now** to open the print window, or **Download PDF** to keep a copy. Print at actual size (100%).
 6. Test the code before sticking it down. Some cameras offer a search for text. A QR reader that displays text can show the note offline.
+
+## Use your own video or illustrated instructions
+
+For a video on your phone, save it in your own storage. In Google Drive, keep access **Restricted** for private videos and add each person as a **Viewer**. Choose **Copy link** and paste the address into **Direct link**. The label does not grant access. A temporary link from iPhone Photos expires after 30 days.
+
+For pictures, choose **Guide**. Add the steps and photos, check their positions and use **Save guide PDF**. The PDF contains the title, steps and photos. Save it to your own storage and paste its sharing link into **Shared link**. Your label opens that file. Video attachments stay local. The PDF uses images of each page, so text cannot be selected.
+
+Test a private link with an invited account. Anyone can forward a link. To update a document, replace the file at the same address or print a new label if its address changes.
 
 ## Keep your work
 
-Use **Save project** before closing the tab. Anyone with the file can read it, including photos and recordings. ShowMe does not host them. A printed code carries a short note or an existing link. Make sure anyone scanning the label can open that link.
+Choose **Save project** before leaving. Each visit starts fresh. On a shared device, select **Finish and clear** to remove the open project from the tab. Files you saved stay on the device. Anyone with the file can read it, including photos and recordings. ShowMe does not host them. A printed code carries a short note or an existing link. Share only the intended PDF or video, never the project backup.
 
 ## License
 
