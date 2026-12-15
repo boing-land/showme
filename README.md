@@ -12,7 +12,7 @@
 2. Choose **Make my own** for a blank guide or tap an example to adapt it. Only the guide you save goes on your first sheet.
 3. Name your guide. Use **Offline text** for a short note or **Direct link** for a video or manual. ShowMe picks a matching icon when it can. Tap the symbol to search or browse by category. Uncheck **Print icon on label** to leave it off.
 4. Choose **Save guide**. Use **Add guide** for another label.
-5. Choose **Medium** or **Large** to print the guide name. Set the number of copies and the paper. Choose **Print now** to open the print window, or **Download PDF** to keep a copy. Print at actual size (100%).
+5. Choose **Medium** or **Large** to print the guide name. Set the number of copies and the paper. Choose **Print now** to open the print window, or **Download the PDF** to keep a copy. Print at actual size (100%).
 6. Test the code before sticking it down. Some cameras offer a search for text. A QR reader that displays text can show the note offline.
 
 ## Use your own video or illustrated instructions

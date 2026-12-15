@@ -3031,7 +3031,7 @@ function rp() {
                         onClick: () => Cl(),
                         children: [
                           (0, z.jsx)("i", {}),
-                          demo ? "Example PDF" : "Download PDF",
+                          demo ? "Example PDF" : "Download the PDF",
                           (0, z.jsx)("span", { children: Ae }),
                         ],
                       }),
