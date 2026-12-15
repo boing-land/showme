@@ -10,7 +10,7 @@
 
 1. Open ShowMe on your phone, tablet or computer. To use this copy, keep the files together and open `index.html` in Safari, Chrome, Firefox or Edge.
 2. Choose **Make my own** for a blank guide or tap an example to adapt it. Only the guide you save goes on your first sheet.
-3. Name your guide. Use **Offline text** for a short note or **Direct link** for a video or manual. The icon beside the name is optional. Tap it to pick one and tick **Print icon on label** to include it.
+3. Name your guide. Use **Offline text** for a short note or **Direct link** for a video or manual. ShowMe picks a matching icon when it can. Tap the symbol to search or browse by category. Uncheck **Print icon on label** to leave it off.
 4. Choose **Save guide**. Use **Add guide** for another label.
 5. Choose **Medium** or **Large** to print the guide name. Set the number of copies and the paper. Select **Download PDF** and print at actual size.
 6. Test the code before sticking it down. Some cameras offer a search for text. A QR reader that displays text can show the note offline.

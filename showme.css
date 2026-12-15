@@ -391,10 +391,6 @@ body:has(#desk dialog[open]){overflow:hidden}
 #desk .smPick{background:var(--light);border-radius:11px;gap:9px;min-width:66px}
 #desk .smPick i{width:7px;height:7px;border-right:1.75px solid;border-bottom:1.75px solid;transform:translateY(-2px) rotate(45deg)}
 #desk .smPick[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
-#desk .smChoices{margin:10px 0 4px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--light);border-radius:15px;padding:8px}
-#desk .smChoices button{border-radius:9px;min-height:44px;font-size:15px;font-weight:600}
-#desk .smChoices .smAuto{grid-column:1/-1;min-height:38px;margin-bottom:3px}
-#desk .smChoices button[aria-pressed=true]{background:var(--ink);color:white}
 #desk .form label.smPrintChoice{display:flex;align-items:center;width:fit-content;gap:9px;min-height:40px;margin:6px 0 -9px;font-size:15px;font-weight:500;cursor:pointer}
 #desk .form .smPrintChoice input[type=checkbox]{appearance:auto;width:19px;height:19px;accent-color:var(--ink);cursor:pointer;padding:0;margin:0}
 #desk .selectGuide .rowIcon{flex:none;width:22px;height:22px;margin:0}
@@ -404,8 +400,6 @@ body:has(#desk dialog[open]){overflow:hidden}
  #desk .smChoices button:hover:not([aria-pressed=true]),#desk .smPick:hover{background:#e4e4e9}
 }
 @media(max-width:420px){
- #desk .smChoices{gap:2px;padding:5px}
- #desk .smChoices button{min-height:42px}
  #desk .makerTools button.add{padding:0 11px}
 }
 @media(max-width:374px){
@@ -415,7 +409,40 @@ body:has(#desk dialog[open]){overflow:hidden}
  #desk .makerTools button,#desk .makerTools button.add{font-size:13px;padding:0 8px}
 }
 @media(max-width:350px){
- #desk .smChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
  #desk .makerTools{width:100%}
  #desk .makerTools button{flex:1}
+}
+#desk dialog.smChooser{width:min(544px,96vw);height:min(740px,90dvh);overflow:hidden}
+#desk dialog.smChooser[open]{display:flex;flex-direction:column}
+#desk .smChooser .dialogHead{flex:none}
+#desk .smFind{display:flex;align-items:center;gap:9px;padding:18px 20px 12px}
+#desk .form .smFind input[type=search],#desk .smFind select{min-width:0;flex:1;font:inherit;font-size:16px;height:45px;line-height:normal;color:var(--ink);background:#f5f5f7;border:1px solid var(--line);padding:0 11px;border-radius:12px;margin:0}
+#desk .smFind select{flex:0 0 41%;max-width:174px;font-weight:500;cursor:pointer}
+#desk .smFind select:focus-visible{outline:3px solid #da481b;outline-offset:2px}
+#desk .smChooser .smAuto{margin:0 20px 8px;flex:none;padding:0 14px;min-height:44px;border-radius:12px;font-size:16px;font-weight:600;justify-content:flex-start;gap:9px;background:var(--light)}
+#desk .smAuto span{font-size:14px;font-weight:400;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .smGroup h3{margin:14px 0 9px}
+#desk .smResults{padding:0 20px max(22px,env(safe-area-inset-bottom));min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding:10px}
+#desk .smChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#desk .smChoices button{flex-direction:column;justify-content:flex-start;background:#f5f5f7;min-height:81px;border-radius:13px;padding:11px 3px 6px;gap:6px;font-size:13px;font-weight:500;line-height:1.08;text-align:center;overflow-wrap:anywhere;letter-spacing:-.014em}
+#desk .smChoices button span{max-width:100%;text-wrap:balance}
+#desk .smChooser button[aria-pressed=true]{background:var(--ink);color:white}
+#desk .smEmpty{padding:26px 8px;text-align:center;color:var(--grey);line-height:1.4}
+#desk .smEmpty button{font-weight:600;color:var(--ink);padding:14px}
+@media(max-width:850px){#desk dialog.smChooser{width:100%;max-width:560px;height:93dvh}}
+@media(max-width:490px){
+ #desk .smFind{padding:14px 14px 10px}
+ #desk .smFind select{padding:0 6px;font-size:15px}
+ #desk .smChooser .smAuto{margin:0 14px 5px}
+ #desk .smResults{padding-inline:14px}
+ #desk .smChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:365px){
+ #desk .smChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #desk .smFind select{font-size:14px}
+}
+@media(max-height:520px){
+ #desk .smChooser .dialogHead{padding-block:4px}
+ #desk .smFind{padding-block:6px}
+ #desk .smChooser .smAuto{min-height:36px;margin-bottom:1px}
 }

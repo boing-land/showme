@@ -318,7 +318,7 @@ var mg=he.number().int().min(0).max(12e3),gg=he.array(he.object({kind:he.enum(["
 `).map((l,n)=>{let{kind:r,runs:o}=e[n],i=[],s=0;for(let[u,f,d]of o||[])s<u&&i.push({text:l.slice(s,u),flags:0}),i.push({text:l.slice(u,f),flags:d}),s=f;return s<l.length&&i.push({text:l.slice(s),flags:0}),{kind:r,parts:i}})}function yg(t){let e=[];return{steps:t.map(({kind:l,parts:n})=>{let r="",o=[];for(let i of n){let s=r.length;r+=i.text,i.flags&&i.text&&o.push([s,r.length,i.flags])}return e.push(o.length?{kind:l,runs:o}:{kind:l}),r}).join(`
 `),format:e}}function su(t){let e=[];for(let a of t){let l=e[e.length-1];(a.kind==="bullet"||a.kind==="number")&&l?.kind===a.kind?l.rows.push(a):e.push({kind:a.kind,rows:[a]})}return e}var Lg=/^[0-9a-f]{32}$/,kI=he.object({file:he.string().regex(Lg),pin:he.tuple([he.number().min(0).max(100),he.number().min(0).max(100)]).nullable()}),MI=he.object({
 icon:he.string().max(32).refine(key=>Object.prototype.hasOwnProperty.call(smIcons,key)).optional(),
-printIcon:he.boolean().optional(),
+printIcon:he.boolean().optional(),autoPrintIcon:he.boolean().optional(),
 id:he.string().regex(/^[a-zA-Z0-9_-]{5,24}$/),title:he.string().trim().min(1).max(54),caption:he.string().trim().min(1).max(38),note:he.string().max(90),kind:he.enum(["guide","link","text"]),steps:he.string().max(12e3),format:gg.optional(),url:he.string().max(800),photos:he.array(kI).max(6),video:he.string().regex(Lg).nullable(),copies:he.number().int().min(0).max(200).nullable(),lastCopies:he.number().int().min(1).max(200).optional(),changed:he.number().int().nonnegative()}),wI=MI.refine(t=>!Zd(t)),Sg=he.object({guides:he.array(wI).max(100),size:he.enum(["small","medium","large"]),layout:he.enum(["below","right","left"]),stock:he.enum(["plain","avery"]),marks:he.boolean()}).refine(t=>new Set(t.guides.map(e=>e.id)).size===t.guides.length),zr=t=>(t.copies??0)>0;function jd(t,e){return e?{...t,copies:e,lastCopies:void 0}:zr(t)?{...t,copies:null,lastCopies:t.copies}:t}function Xd(t,e){return e===zr(t)?t:jd(t,e?t.lastCopies??1:null)}function Zd(t){
   if (t.kind!=="link" && !t.url.trim() && !t.photos.length && !t.video &&
       /^(?:javascript|data|file|vbscript|blob|intent):/i.test(t.steps.trim().replace(/[\u0000-\u0020]/g,""))) {
@@ -341,7 +341,7 @@ var En=t=>gi.get(t)||"",la=t=>t.kind!=="guide"||!t.photos.length&&!t.video&&(!t.
 // The label and the sheet share this layout. Leave the entire QR square,
 // including its four quiet modules on every side, untouched.
 function smLabelIcon(guide, size, beside, leftAlign, x, y, width, height) {
-  if (guide.printIcon !== true) return;
+  if (!smPrints(guide)) return;
   const key = smIconKey(guide);
   if (!Object.prototype.hasOwnProperty.call(smIcons, key)) return;
   const side = size === "large" ? 22 : size === "medium" ? (beside ? 13 : 15) : (beside ? 10 : 12);
@@ -699,6 +699,546 @@ const smIcons = {
     path: 'M2 17 V7 Q2 5 4 5 H20 Q22 5 22 7 V17 Q22 19 20 19 H4 Q2 19 2 17 Z M2 9 H22 M7 5 V3 H11 V5 M5 19 V21 M19 19 V21 M5 14 C5 10 11 10 11 14 C11 18 5 18 5 14 Z M17 11.5 L15 14 H18 L16 16.5',
     match: /^\s*(?:(?:portable|standby|inverter|backup|back[\s-]up|power|emergency|gas|gasoline|diesel|solar|propane|home|house|electric|dual|fuel|rv)[\s-]+){0,4}generators?(?:[\s-]+(?:instructions|setup|start|maintenance|manual|controls|guide|operation))?\s*$/i
   },
+  airFryer: {
+    label: 'Air fryer',
+    path: 'M4 11 L5 6 Q5 3 9 3 H15 Q19 3 19 6 L20 11 V17 Q20 21 16 21 H8 Q4 21 4 17 Z M4 11 H20 M10 11 V16 Q10 17 12 17 Q14 17 14 16 V11 M10 7 H14',
+    match: /\bair[\s-]*fryers?\b/i,
+    terms: 'airfryer basket convection crisp'
+  },
+  blender: {
+    label: 'Blender',
+    path: 'M4 5 H16 L14 15 H7 Z M6 15 H15 L17 21 H4 Z M9 18 H11 M16 6 H19 Q22 6 20 11 L15 12 M7 2 H13 M7 9 H9',
+    match: /\b(?:blenders?|vitamix|nutribullet)\b/i,
+    terms: 'smoothie pitcher shakes liquify vitamix nutribullet'
+  },
+  mixer: {
+    label: 'Mixer',
+    path: 'M5 7 V20 H2 V6 Q2 3 6 3 H17 Q20 3 20 7 H5 M4 20 H20 M9 12 H22 Q21 20 15 20 Q10 20 9 12 Z M15 7 V12 M12 7 V9 M18 7 V9',
+    match: /\b(?:(?:stand|hand|kitchen|cake|food|dough|electric)[\s-]+mixers?|kitchenaid mixer)\b|^\s*mixers?\s*$/i,
+    terms: 'stand hand dough cake whisk beaters KitchenAid'
+  },
+  foodProcessor: {
+    label: 'Food processor',
+    path: 'M4 8 H18 L17 16 H5 Z M5 16 H17 L19 21 H3 Z M9 19 H12 M7 8 V3 H12 V8 M12 16 V11 M8 12 L12 13 L15 12 M18 9 H21 V13 H18',
+    match: /\b(?:food[\s-]*processors?|food choppers?|mini choppers?)\b/i,
+    terms: 'mini chopper slicer chopping bowl'
+  },
+  riceCooker: {
+    label: 'Rice cooker',
+    path: 'M4 10 H20 V15 Q20 20 15 20 H9 Q4 20 4 15 Z M4 10 Q4 6 12 6 Q20 6 20 10 M9 6 V3 H15 V6 M2 12 H4 M20 12 H22 M10 14 H14 V16 H10 Z',
+    match: /\brice[\s-]*cookers?\b/i,
+    terms: 'rice steamer warming pot grains'
+  },
+  pressureCooker: {
+    label: 'Pressure cooker',
+    path: 'M4 9 H20 V17 Q20 20 17 20 H7 Q4 20 4 17 Z M2 9 H22 M5 9 V6 H19 V9 M8 6 V3 H10 M16 6 V4 M9 13 H15 V16 H9 Z',
+    match: /\b(?:pressure[\s-]*cookers?|instant[\s-]*pots?|multi[\s-]*cookers?)\b/i,
+    terms: 'instant pot multicooker pressure steam'
+  },
+  slowCooker: {
+    label: 'Slow cooker',
+    path: 'M3 10 H21 L20 16 Q19 19 16 19 H8 Q5 19 4 16 Z M2 10 H22 M4 10 Q5 6 12 6 Q19 6 20 10 M10 4 H14 M10 14.5 C10 12 14 12 14 14.5 C14 17 10 17 10 14.5 Z',
+    match: /\b(?:slow[\s-]*cookers?|crock[\s-]*pots?)\b/i,
+    terms: 'crock pot crockpot stew warmer'
+  },
+  grill: {
+    label: 'Grill',
+    path: 'M3 8 H21 Q20 15 12 15 Q4 15 3 8 Z M9 15 L6 21 M15 15 L18 21 M8 18 H16 M8 5 Q6 4 8 2 M13 5 Q11 4 13 2 M18 5 Q16 4 18 2',
+    match: /\b(?:grills?|barbecues?|barbeques?|bbq|smoker grill)\b/i,
+    terms: 'barbecue barbeque bbq charcoal gas cookout'
+  },
+  rangeHood: {
+    label: 'Range hood',
+    path: 'M8 3 H16 V9 L22 14 V17 H2 V14 L8 9 Z M2 14 H22 M8 9 H16 M7 20 H7.1 M17 20 H17.1',
+    match: /\b(?:vent|kitchen|range|extractor|cooker|stove|oven|exhaust)[\s-]+hoods?\b/i,
+    terms: 'vent fan kitchen hood extractor exhaust stove'
+  },
+  hob: {
+    label: 'Cooktop',
+    path: 'M3 5 Q3 3 5 3 H19 Q21 3 21 5 V19 Q21 21 19 21 H5 Q3 21 3 19 Z M6 9 C6 5 12 5 12 9 C12 13 6 13 6 9 Z M12 15 C12 11 18 11 18 15 C18 19 12 19 12 15 Z M16 7 H17 M7 17 H8',
+    match: /\b(?:hobs?|cook[\s-]*tops?|stove[\s-]*tops?|hot[\s-]*plates?|induction burners?)\b/i,
+    terms: 'hob stovetop induction burner hot plate gas electric'
+  },
+  waffleIron: {
+    label: 'Waffle iron',
+    path: 'M4 8 Q4 4 8 4 H16 Q20 4 20 8 V16 Q20 20 16 20 H8 Q4 20 4 16 Z M10 8 V16 M14 8 V16 M8 10 H16 M8 14 H16 M10 2 H14',
+    match: /\bwaffle[\s-]*(?:makers?|irons?|press(?:es)?)\b/i,
+    terms: 'waffle maker breakfast press'
+  },
+  juicer: {
+    label: 'Juicer',
+    path: 'M3 12 H21 L16 16 V21 H8 V16 Z M7 12 Q8 4 12 4 Q16 4 17 12 M12 4 V12 M8 16 H16 M4 8 L3 6 M20 8 L21 6',
+    match: /\b(?:juicers?|citrus presses|citrus press|juice extractors?)\b/i,
+    terms: 'citrus juice orange fruit lemon press extractor'
+  },
+  grinder: {
+    label: 'Coffee grinder',
+    path: 'M5 3 H19 L16 9 H8 Z M6 9 H18 V21 H6 Z M6 13 H18 M10 17 H14 M11 6 H13',
+    match: /\b(?:(?:coffee|bean|burr|spice)[\s-]+grinders?|coffee mills?)\b/i,
+    terms: 'coffee beans mill spice burr grounds'
+  },
+  waterCooler: {
+    label: 'Water dispenser',
+    path: 'M8 10 V8 Q6 7 6 5 Q6 2 9 2 H15 Q18 2 18 5 Q18 7 16 8 V10 M5 10 H19 V22 H5 Z M10 10 V14 H14 V10 M12 17 V18 M9 22 V20 H15 V22',
+    match: /\bwater[\s-]+(?:dispensers?|coolers?|fountains?)\b/i,
+    terms: 'water cooler bottle drinking fountain refill'
+  },
+  wineCooler: {
+    label: 'Wine cooler',
+    path: 'M4 4 Q4 2 6 2 H18 Q20 2 20 4 V20 Q20 22 18 22 H6 Q4 22 4 20 Z M9 6 H15 L15 9 Q15 12 12 12 Q9 12 9 9 Z M12 12 V18 M10 18 H14',
+    match: /\bwine[\s-]*(?:coolers?|fridges?|refrigerators?|chillers?)\b/i,
+    terms: 'wine fridge chiller refrigerator drinks'
+  },
+  freezer: {
+    label: 'Freezer',
+    path: 'M2 6 H22 V19 H2 Z M2 10 H22 M10 8 H14 M12 12 V17 M9.8 13 L14.2 16 M9.8 16 L14.2 13',
+    match: /\bfreezers?\b/i,
+    terms: 'chest freezer deep freeze frozen storage ice'
+  },
+  iceMaker: {
+    label: 'Ice maker',
+    path: 'M5 7 L12 3 L19 7 V16 L12 21 L5 16 Z M5 7 L12 11 L19 7 M12 11 V21 M8 12 V14',
+    match: /\bice[\s-]*(?:makers?|machines?|dispensers?)\b/i,
+    terms: 'ice cube maker machine dispenser'
+  },
+  dryer: {
+    label: 'Dryer',
+    path: 'M4 4 Q4 2 6 2 H18 Q20 2 20 4 V20 Q20 22 18 22 H6 Q4 22 4 20 Z M4 8 H20 M8 5 H8.1 M15 5 H16 M7 15 C7 8.4 17 8.4 17 15 C17 21.6 7 21.6 7 15 Z M12 13 Q10 14 12 15 Q14 16 12 17',
+    match: /\b(?:clothes|laundry|tumble|gas|ventless|electric|heat pump)[\s-]+dryers?\b|^\s*dryers?\b/i,
+    terms: 'tumble clothes laundry drying machine'
+  },
+  iron: {
+    label: 'Iron',
+    path: 'M2 18 Q5 10 13 10 H19 L22 18 Z M19 10 Q19 5 14 5 H8 M10 14 H10.1 M14 14 H14.1 M18 14 H18.1',
+    match: /\b(?:(?:steam|clothes|laundry)[\s-]+irons?|ironing boards?)\b|^\s*(?:irons?|ironing)\s*$/i,
+    terms: 'steam ironing board clothes press'
+  },
+  robotVacuum: {
+    label: 'Robot vacuum',
+    path: 'M3 12 C3 0 21 0 21 12 C21 24 3 24 3 12 Z M4 15 Q12 19 20 15 M9 9 C9 5 15 5 15 9 C15 13 9 13 9 9 Z M5 5 L3 3 M19 5 L21 3',
+    match: /\b(?:robot(?:ic)?[\s-]+(?:vacs?|vacuums?|mops?)|roombas?|roborock|robovacs?)\b/i,
+    terms: 'robot robotic vacuum roomba robovac floor mop'
+  },
+  vacuum: {
+    label: 'Vacuum',
+    path: 'M3 21 V18 L6 16 H13 L16 18 V21 Z M9 16 L14 5 L20 8 L16 16 M11 12 L17 15 M14 5 L15 2 H21',
+    match: /\b(?:vacuums?|vacuum cleaners?|shop[\s-]*vacs?|hoovers?)\b/i,
+    terms: 'hoover vacuum cleaner dust carpet floor sweeper'
+  },
+  mop: {
+    label: 'Mop',
+    path: 'M17 2 L11 13 M8 13 H13 L18 21 H3 Z M10 17 L9 21 M13 17 L14 21',
+    match: /\b(?:mops?|brooms?|swiffers?|dustpans?)\b/i,
+    terms: 'broom dustpan swiffer cleaning floors sweep'
+  },
+  disposal: {
+    label: 'Garbage disposal',
+    path: 'M3 4 H21 M7 4 V8 H17 V4 M6 8 H18 V18 Q18 21 15 21 H9 Q6 21 6 18 Z M18 13 H22 V17 H18 M9 13 L12 16 L15 13',
+    match: /\b(?:garbage|sink|waste|food waste)[\s-]+(?:disposals?|disposers?)\b/i,
+    terms: 'sink disposer food scraps waste kitchen'
+  },
+  recycling: {
+    label: 'Recycling',
+    path: 'M7 9 L11 3 Q12 2 13 3 L17 9 M13 8 L17 9 L18 5 M19 12 L22 17 Q23 19 20 19 H13 M16 16 L13 19 L16 22 M9 19 H4 Q1 19 2 17 L5 12 M6 16 L5 12 L2 13',
+    match: /\brecycl(?:e|ing|ables?)\b/i,
+    terms: 'recycle recyclable waste bins bottle paper cans'
+  },
+  trash: {
+    label: 'Trash',
+    path: 'M3 6 H21 M9 6 V3 H15 V6 M5 6 L6 19 Q6 21 8 21 H16 Q18 21 18 19 L19 6 M10 10 V17 M14 10 V17',
+    match: /\b(?:trash|garbage|rubbish|waste bin|dustbin|compost bin)\b/i,
+    terms: 'garbage rubbish can waste bin dustbin collection'
+  },
+  espresso: {
+    label: 'Espresso machine',
+    path: 'M4 21 V4 Q4 3 6 3 H18 Q20 3 20 4 V9 H4 M9 9 V12 H15 V9 M15 11 H22 M8 15 H16 V17 Q16 21 12 21 Q8 21 8 17 Z M3 21 H21 M8 6 H9 M15 6 H16',
+    match: /\b(?:espresso|nespresso|cappuccino)\b/i,
+    terms: 'coffee maker cappuccino latte machine nespresso'
+  },
+  waterHeater: {
+    label: "Water heater",
+    path: "M6 7 Q6 4 9 4 H15 Q18 4 18 7 V19 Q18 21 16 21 H8 Q6 21 6 19 Z M9 4 V2 M15 4 V2 M12 8 C9 12 8 16 12 16 C16 16 15 12 12 8 Z",
+    match: /\b(?:water[ -]*(?:heaters?|tanks?|cylinders?)|geysers?)\b/i,
+    terms: "hot water tank cylinder geyser tankless"
+  },
+  boiler: {
+    label: "Boiler",
+    path: "M5 4 Q5 2 7 2 H17 Q19 2 19 4 V17 H5 Z M5 12 H19 M9 17 V21 H6 M15 17 V21 H18 M9 8 C9 4 15 4 15 8 M12 8 L14 6",
+    match: /\b(?:boilers?|furnaces?)\b/i,
+    terms: "central heating furnace combi"
+  },
+  radiator: {
+    label: "Radiator",
+    path: "M4 7 C4 3 8 3 8 7 V17 C8 21 4 21 4 17 Z M8 7 C8 3 12 3 12 7 V17 C12 21 8 21 8 17 M12 7 C12 3 16 3 16 7 V17 C16 21 12 21 12 17 M16 7 C16 3 20 3 20 7 V17 C20 21 16 21 16 17 M2 8 H4 M20 16 H22",
+    match: /\b(?:radiators?|space[ -]*heaters?)\b/i,
+    terms: "heat space heater"
+  },
+  fireplace: {
+    label: "Fireplace",
+    path: "M2 4 H22 M4 4 V21 M20 4 V21 M2 21 H22 M8 21 V14 C8 9 16 9 16 14 V21 M12 21 V16 M7 7 H17",
+    match: /\b(?:fire[ -]*places?|wood[ -]*(?:burners?|stoves?)|hearths?)\b/i,
+    terms: "wood burning stove hearth gas fire"
+  },
+  floorHeat: {
+    label: "Heated floor",
+    path: "M2 17 H22 M4 21 H20 M6 13 C1 9 10 7 6 3 M12 13 C7 9 16 7 12 3 M18 13 C13 9 22 7 18 3",
+    match: /\b(?:heated[ -]*floors?|(?:under[ -]*)?floor[ -]*heat(?:ing)?|radiant[ -]*heat(?:ing)?)\b/i,
+    terms: "underfloor radiant heating"
+  },
+  ac: {
+    label: "Air conditioner",
+    path: "M2 6 Q2 4 4 4 H20 Q22 4 22 6 V12 H2 Z M6 12 V9 H18 V12 M17 15 Q17 19 21 19 M7 15 Q7 19 3 19 M12 15 V21",
+    match: /\b(?:air[ -]*(?:conditioners?|conditioning|con)|a\/c|^ac$|ac[ -]*units?|mini[ -]*splits?|heat[ -]*pumps?)\b/i,
+    terms: "air conditioning AC HVAC mini split cooling heat pump"
+  },
+  airPurifier: {
+    label: "Air purifier",
+    path: "M5 8 H19 V19 Q19 21 17 21 H7 Q5 21 5 19 Z M9 12 H15 M9 16 H15 M8 5 L6 3 M12 5 V2 M16 5 L18 3",
+    match: /\b(?:air[ -]*(?:purifiers?|cleaners?|filters?)|hepa[ -]*filters?)\b/i,
+    terms: "air cleaner filter HEPA"
+  },
+  humidifier: {
+    label: "Humidifier",
+    path: "M6 12 L18 12 L21 17 Q22 21 18 21 H6 Q2 21 3 17 Z M12 17 H12.2 M7 8 Q5 6 7 4 M12 8 C9 5 15 5 12 2 M17 8 Q15 6 17 4",
+    match: /\b(?:humidifiers?|vapori[sz]ers?|diffusers?)\b/i,
+    terms: "mist vaporizer diffuser"
+  },
+  dehumidifier: {
+    label: "Dehumidifier",
+    path: "M5 5 Q5 3 7 3 H17 Q19 3 19 5 V19 Q19 21 17 21 H7 Q5 21 5 19 Z M5 15 H19 M12 6 C10 8 8 12 12 12 C16 12 14 8 12 6 Z M10 18 H14",
+    match: /\b(?:dehumidifiers?|moisture[ -]*absorbers?)\b/i,
+    terms: "damp moisture absorber"
+  },
+  ceilingFan: {
+    label: "Ceiling fan",
+    path: "M8 3 H16 M12 3 V8 M9 9 H15 V13 Q12 17 9 13 Z M9 10 L2 8 V12 H9 M15 10 L22 8 V12 H15 M15 14 V20 M14 20 H16",
+    match: /\b(?:ceiling[ -]*fans?|overhead[ -]*fans?)\b/i,
+    terms: "overhead fan"
+  },
+  plug: {
+    label: "Electric plug",
+    path: "M8 3 V9 M16 3 V9 M4 9 H20 M6 9 V12 C6 20 18 20 18 12 V9 M12 18 V22",
+    match: /\b(?:(?:electric(?:al)?|power|mains|smart)[ -]*plugs?|power[ -]*cords?|^plugs?$)\b/i,
+    terms: "power cord mains"
+  },
+  outlet: {
+    label: "Wall outlet",
+    path: "M4 5 Q4 3 6 3 H18 Q20 3 20 5 V19 Q20 21 18 21 H6 Q4 21 4 19 Z M9 8 V11 M15 8 V11 M11 17 V16 Q12 14 13 16 V17",
+    match: /\b(?:(?:wall|power|electrical|electric|mains|plug)[ -]*(?:outlets?|sockets?)|gfci|^outlets?$)\b/i,
+    terms: "electrical power socket receptacle GFCI"
+  },
+  lightSwitch: {
+    label: "Light switch",
+    path: "M5 4 Q5 2 7 2 H17 Q19 2 19 4 V20 Q19 22 17 22 H7 Q5 22 5 20 Z M10 7 H14 V17 H10 Z M10 12 H14",
+    match: /\b(?:(?:light|wall|dimmer|smart)[ -]*switch(?:es)?|dimmers?)\b/i,
+    terms: "wall switch dimmer"
+  },
+  breakerPanel: {
+    label: "Breaker panel",
+    path: "M4 4 Q4 2 6 2 H18 Q20 2 20 4 V20 Q20 22 18 22 H6 Q4 22 4 20 Z M8 7 H10 M14 7 H16 M8 12 H10 M14 12 H16 M8 17 H10 M14 17 H16",
+    match: /\b(?:(?:breaker|fuse|electric(?:al)?)[ -]*(?:boxes|box|panels?)|circuit[ -]*breakers?|^breakers?$)\b/i,
+    terms: "electrical panel fuse box circuit breakers fusebox"
+  },
+  solar: {
+    label: "Solar panels",
+    path: "M5 4 H19 L22 16 H2 Z M10 4 L9 16 M14 4 L15 16 M4 10 H20 M12 16 V21 M8 21 H16",
+    match: /\b(?:solar[ -]*(?:panels?|systems?|inverters?|power(?![ -]*generators?))|pv[ -]*panels?)\b/i,
+    terms: "photovoltaic PV power energy"
+  },
+  waterValve: {
+    label: "Water valve",
+    path: "M2 10 H8 L16 18 H22 M2 18 H8 L16 10 H22 M8 10 V18 M16 10 V18 M12 13 V5 M7 5 H17 M12 4 V6",
+    match: /\b(?:water[ -]*(?:valves?|main|shut[ -]*off)|stopcocks?|shut[ -]*off[ -]*valves?)\b/i,
+    terms: "water main shutoff stopcock shut off"
+  },
+  faucet: {
+    label: "Faucet",
+    path: "M2 9 H14 Q20 9 20 15 H15 Q15 13 13 13 H2 M10 9 V5 M6 5 H14 M2 7 V15 M17.5 18 Q15 21 17.5 21 Q20 21 17.5 18",
+    match: /\b(?:faucets?|spigots?|(?:water|sink|bath|garden)[ -]*taps?|^taps?$)\b/i,
+    terms: "water tap mixer spigot"
+  },
+  shower: {
+    label: "Shower",
+    path: "M3 21 V6 C3 1 12 1 12 6 M7 11 Q7 6 13 6 Q19 6 19 11 Z M6 11 H20 M9 15 V16 M13 15 V16 M17 15 V16 M11 20 V21 M15 20 V21",
+    match: /\b(?:showers?|shower[ -]*heads?)\b/i,
+    terms: "showerhead rain bathroom"
+  },
+  bath: {
+    label: "Bathtub",
+    path: "M2 12 H22 M3 12 L5 17 Q6 19 9 19 H15 Q18 19 19 17 L21 12 M7 19 L6 21 M17 19 L18 21 M5 12 V6 C5 2 10 2 10 6 M9 7 H12",
+    match: /\b(?:baths?(?![ -]*(?:towels?|fans?))|bath[ -]*tubs?|^tubs?$)\b/i,
+    terms: "tub bath bathroom"
+  },
+  toilet: {
+    label: "Toilet",
+    path: "M4 3 H9 V12 H4 Z M3 3 H10 M9 12 H21 Q20 18 15 18 V21 H7 L8 17 Q5 16 5 12 M12 9 H20",
+    match: /\b(?:toilets?|wc|bidets?)\b/i,
+    terms: "WC bathroom flush"
+  },
+  sink: {
+    label: "Sink",
+    path: "M2 10 H22 M3 10 Q4 17 11 17 H13 Q20 17 21 10 M9 17 L8 21 H16 L15 17 M10 10 V5 C10 2 15 2 15 5 V6 M5 7 H6 M18 7 H19",
+    match: /\b(?:sinks?|wash[ -]*basins?|basins?|vanit(?:y|ies))\b/i,
+    terms: "basin vanity wash basin"
+  },
+  towel: {
+    label: "Towel",
+    path: "M2 6 H5 M19 6 H22 M5 18 V7 Q5 4 8 4 H16 Q19 4 19 7 V21 H9 V7 Q9 4 7 4 M5 18 H9 M9 17 H19",
+    match: /\b(?:towels?|towel[ -]*(?:rails?|racks?|warmers?))\b/i,
+    terms: "towel rail rack linen"
+  },
+  hairDryer: {
+    label: "Hair dryer",
+    path: "M4 7 L14 4 C24 1 24 17 14 14 L4 11 Z M2 6 V12 M15 15 L13 21 H9 L11 13 M15 9 C15 7 18 7 18 9 C18 11 15 11 15 9 Z",
+    match: /\b(?:hair[ -]*dryers?|blow[ -]*dryers?)\b/i,
+    terms: "blow dryer hairdryer"
+  },
+  garage: {
+    label: "Garage door",
+    path: "M2 9 L12 3 L22 9 M4 8 V21 H20 V8 M7 21 V11 H17 V21 M7 14 H17 M7 17 H17",
+    match: /\b(?:garages?|carports?)\b/i,
+    terms: "garage opener parking carport"
+  },
+  blinds: {
+    label: "Blinds",
+    path: "M2 4 H22 M4 4 V16 H17 V4 M4 8 H17 M4 12 H17 M21 4 V19 M20 20 H22",
+    match: /\b(?:blinds?|window[ -]*(?:shades?|shutters?)|shutters?|curtains?|drapes?)\b/i,
+    terms: "window shades shutters curtains"
+  },
+  window: {
+    label: "Window",
+    path: "M4 3 H20 V21 H4 Z M4 11 H20 M12 3 V21 M2 21 H22",
+    match: /\b(?:window(?![ -]*(?:cleaner|air|fan|unit|lock|alarm|sensor))|(?:sash|bathroom|bedroom|kitchen|living room|open|close|house)[ -]+windows|casements?)\b/i,
+    terms: "pane sash casement"
+  },
+  gate: {
+    label: "Gate",
+    path: "M3 21 V5 M21 21 V5 M3 9 Q12 3 21 9 M3 18 H21 M8 7 V18 M16 7 V18 M12 6 V18",
+    match: /\b(?:gates?(?![ -]*locks?))\b/i,
+    terms: "driveway garden entrance gate opener"
+  },
+  doorbell: {
+    label: "Doorbell",
+    path: "M4 17 Q6 15 6 11 C6 2 18 2 18 11 Q18 15 20 17 Z M12 4 V2 M10 20 Q12 22 14 20 M3 6 L2 9 M21 6 L22 9",
+    match: /\b(?:door[ -]*bells?|door[ -]*chimes?)\b/i,
+    terms: "chime Ring front door"
+  },
+  lock: {
+    label: "Padlock",
+    path: "M4 12 Q4 10 6 10 H18 Q20 10 20 12 V19 Q20 21 18 21 H6 Q4 21 4 19 Z M7 10 V7 C7 1 17 1 17 7 V10 M12 14 V17",
+    match: /\b(?:pad[ -]*locks?|dead[ -]*bolts?|(?:smart|door|bike|combination|gate)[ -]*locks?|^locks?$)\b/i,
+    terms: "deadbolt door lock combination smart lock"
+  },
+  smokeAlarm: {
+    label: "Smoke alarm",
+    path: "M2 5 H22 V9 L18 13 H6 L2 9 Z M2 9 H22 M8 16 L6 19 M12 17 V21 M16 16 L18 19",
+    match: /\b(?:(?:smoke|carbon[ -]*monoxide|fire|co)[ -]*(?:detectors?|alarms?))\b/i,
+    terms: "fire smoke detector carbon monoxide CO alarm"
+  },
+  extinguisher: {
+    label: "Fire extinguisher",
+    path: "M9 11 Q9 7 14 7 Q19 7 19 11 V21 H9 Z M14 7 V4 L19 2 M19 6 L14 4 H10 Q5 4 5 10 V12 M4 12 H6 L7 17 H3 Z M9 12 H19 M9 17 H19",
+    match: /\b(?:extinguishers?)\b/i,
+    terms: "fire safety"
+  },
+  alarmPanel: {
+    label: "Alarm keypad",
+    path: "M5 4 Q5 2 7 2 H17 Q19 2 19 4 V20 Q19 22 17 22 H7 Q5 22 5 20 Z M8 6 H16 V9 H8 Z M8 13 H8.1 M12 13 H12.1 M16 13 H16.1 M8 17 H8.1 M12 17 H12.1 M16 17 H16.1",
+    match: /\b(?:(?:alarm|security|entry)[ -]*(?:panels?|pads?|keypads?)|(?:burglar|home|security)[ -]*alarms?|keypads?)\b/i,
+    terms: "home security burglar alarm panel entry code"
+  },
+  wifiExtender: {
+    label: 'Wi-Fi extender',
+    path: 'M6 5 Q12 0 18 5 M9 8 Q12 5.5 15 8 M12 11 H12.1 M5 11 V17 Q5 19 7 19 H17 Q19 19 19 17 V11 M9 19 V22 M15 19 V22 M10 15 H14',
+    match: /\b(?:wi[\s-]*fi|wireless|network|range|mesh)[\s-]+(?:range[\s-]+)?(?:extenders?|repeaters?|boosters?|nodes?)\b/i,
+    terms: 'wifi wireless range repeater booster mesh node access point internet signal amplifier'
+  },
+  streamingBox: {
+    label: 'Streaming box',
+    path: 'M2 9 Q2 7 4 7 H20 Q22 7 22 9 V16 Q22 18 20 18 H4 Q2 18 2 16 Z M6 18 V20 M18 18 V20 M10 10 L14 12.5 L10 15 Z M18 13 H18.2',
+    match: /\b(?:streaming[\s-]*(?:box(?:es)?|device|stick|player)|set[\s-]*top[\s-]*box|chromecast|apple tv|fire tv|roku(?: box| stick)?)\b(?!\s+remote)/i,
+    terms: 'tv chromecast roku apple tv fire tv streaming stick media player set top box netflix'
+  },
+  smartHub: {
+    label: 'Smart home hub',
+    path: 'M3 11 L12 3 L21 11 M5 9.5 V19 Q5 21 7 21 H17 Q19 21 19 19 V9.5 M8 13 Q12 9 16 13 M10 16 Q12 14 14 16 M12 18.4 H12.1',
+    match: /\b(?:smart[\s-]*home|home automation|smart|zigbee|matter)[\s-]+(?:hubs?|bridges?|controllers?)\b/i,
+    terms: 'connected house automation smart hub bridge zigbee matter homekit home assistant'
+  },
+  smartWatch: {
+    label: 'Smart watch',
+    path: 'M5 9 Q5 5 9 5 H15 Q19 5 19 9 V15 Q19 19 15 19 H9 Q5 19 5 15 Z M8 5 L9 2 H15 L16 5 M8 19 L9 22 H15 L16 19 M19 10 H21 M12 9 V12 L15 14',
+    match: /\b(?:smart[\s-]*watch(?:es)?|apple watch|fitness tracker|fitbit|wristwatch(?:es)?)\b/i,
+    terms: 'smartwatch apple watch wrist watch wearable fitness tracker fitbit garmin'
+  },
+  gamepad: {
+    label: 'Game controller',
+    path: 'M8 6 H16 Q20 6 21 11 L22 17 Q22 21 19 19 L15 15 H9 L5 19 Q2 21 2 17 L3 11 Q4 6 8 6 Z M6 11 H10 M8 9 V13 M15 12 H15.1 M18 10 H18.1',
+    match: /\b(?:game[\s-]*pads?|gam(?:e|ing)[\s-]+(?:controllers?|consoles?)|xbox|playstation|nintendo switch|joysticks?)\b/i,
+    terms: 'gamepad gaming console xbox playstation nintendo switch joystick video games'
+  },
+  charger: {
+    label: 'Charger',
+    path: 'M8 2 V6 M16 2 V6 M5 6 H19 V15 Q19 18 16 18 H8 Q5 18 5 15 Z M12 18 V20 Q12 22 15 22 H19 M13 9 L10 12 H14 L11 15',
+    match: /\b(?:chargers?|charging[\s-]+(?:docks?|pads?|stations?|bricks?)|power[\s-]*adapt(?:e|o)rs?)\b/i,
+    terms: 'charging power supply adaptor adapter phone laptop brick dock station pad wall plug usb'
+  },
+  cable: {
+    label: 'Cables',
+    path: 'M3 6 H9 V10 Q9 12 7 12 H5 Q3 12 3 10 Z M5 6 V3 H7 V6 M6 12 V16 C6 23 18 23 18 16 V12 M15 6 H21 V10 Q21 12 19 12 H17 Q15 12 15 10 Z M18 6 V3',
+    match: /\b(?:cables?|(?:extension|power|charging|usb|hdmi)[\s-]+cords?|hdmi|usb[\s-]*c)\b(?!\s+(?:tv|box|channel|service))/i,
+    terms: 'cable cord leads connectors hdmi usb c ethernet network charging extension audio lightning'
+  },
+  battery: {
+    label: 'Battery',
+    path: 'M2 8 Q2 6 4 6 H17 Q19 6 19 8 V16 Q19 18 17 18 H4 Q2 18 2 16 Z M22 10 V14 M6 10 V14 M10 10 V14',
+    match: /\b(?:batter(?:y|ies)|power[\s-]*banks?|battery packs?|portable power)\b/i,
+    terms: 'batteries rechargeable power bank powerbank backup portable battery pack'
+  },
+  usbStick: {
+    label: 'USB stick',
+    path: 'M5 9 H19 V16 Q19 22 12 22 Q5 22 5 16 Z M8 9 V2 H16 V9 M10.5 5 V5.5 M13.5 5 V5.5 M10 17 H14',
+    match: /\b(?:usb|thumb|pen|flash|memory)[\s-]*(?:sticks?|drives?|keys?)\b/i,
+    terms: 'usb thumb drive flash drive pen drive memory stick removable storage'
+  },
+  hardDrive: {
+    label: 'Hard drive',
+    path: 'M3 14 L6 5 Q6.5 4 8 4 H16 Q17.5 4 18 5 L21 14 M3 15 Q3 13 5 13 H19 Q21 13 21 15 V18 Q21 20 19 20 H5 Q3 20 3 18 Z M7 16.5 H12 M17 16.5 H17.25',
+    match: /\b(?:(?:external|hard|backup|disk|network|solid[\s-]*state)[\s-]*drives?|ssd|hdd|network attached storage)\b/i,
+    terms: 'disk harddrive external backup storage network nas ssd hdd solid state drive'
+  },
+  projector: {
+    label: 'Projector',
+    path: 'M2 9 Q2 7 4 7 H20 Q22 7 22 9 V16 Q22 18 20 18 H4 Q2 18 2 16 Z M5 18 V20 M19 18 V20 M5 11 H9 M5 14 H9 M13 12.5 C13 8.5 19 8.5 19 12.5 C19 16.5 13 16.5 13 12.5 Z',
+    match: /\b(?:projectors?|projection system)\b/i,
+    terms: 'movie cinema theater theatre video beamer presentation screen home theater'
+  },
+  videoCamera: {
+    label: 'Video camera',
+    path: 'M2 8 Q2 6 4 6 H13 Q15 6 15 8 V16 Q15 18 13 18 H4 Q2 18 2 16 Z M15 10 L22 6 V18 L15 14 M6 10 H6.2',
+    match: /\b(?:video[\s-]*cameras?|camcorders?|web[\s-]*cams?|action cameras?|gopro)\b/i,
+    terms: 'camcorder movie film webcam action camera gopro recording videocall'
+  },
+  camera: {
+    label: 'Camera',
+    path: 'M2 9 Q2 7 4 7 H7 L9 4 H15 L17 7 H20 Q22 7 22 9 V18 Q22 20 20 20 H4 Q2 20 2 18 Z M8 13 C8 7.8 16 7.8 16 13 C16 18.2 8 18.2 8 13 Z M19 10 H19.1',
+    match: /\b(?:cameras?|dslr|mirrorless)\b/i,
+    terms: 'photo camera photograph photography digital dslr mirrorless lens film'
+  },
+  headphones: {
+    label: 'Headphones',
+    path: 'M3 16 V12 C3 0 21 0 21 12 V16 M3 14 Q3 12 5 12 H8 V21 H6 Q3 21 3 18 Z M21 14 Q21 12 19 12 H16 V21 H18 Q21 21 21 18 Z',
+    match: /\b(?:head[\s-]*(?:phones?|sets?)|ear[\s-]*(?:buds?|phones?)|airpods?)\b/i,
+    terms: 'audio headset earphones earbuds airpods bluetooth listening music wireless'
+  },
+  soundbar: {
+    label: 'Soundbar',
+    path: 'M2 12 Q2 10 4 10 H20 Q22 10 22 12 V15 Q22 17 20 17 H4 Q2 17 2 15 Z M6 13.5 H6.1 M10 13.5 H14 M18 13.5 H18.1 M8 6 Q12 3 16 6',
+    match: /\bsound[\s-]*bars?\b/i,
+    terms: 'sound bar television tv home theater surround sound speaker audio'
+  },
+  speaker: {
+    label: 'Speaker',
+    path: 'M5 4 Q5 2 7 2 H17 Q19 2 19 4 V20 Q19 22 17 22 H7 Q5 22 5 20 Z M11 6 H13 M8 14 C8 8.7 16 8.7 16 14 C16 19.3 8 19.3 8 14 Z M12 14 H12.15',
+    match: /\b(?:speakers?|loudspeakers?|subwoofers?|homepods?|sonos|echo dot|alexa)\b/i,
+    terms: 'music stereo audio loudspeaker subwoofer bluetooth surround sound sonos homepod alexa echo dot'
+  },
+  microphone: {
+    label: 'Microphone',
+    path: 'M9 5 C9 1 15 1 15 5 V11 C15 15 9 15 9 11 Z M5 10 C5 20 19 20 19 10 M12 17.5 V22 M8 22 H16',
+    match: /\b(?:microphones?|mics?|karaoke)\b/i,
+    terms: 'mic voice audio recording podcast karaoke singing vocals'
+  },
+  turntable: {
+    label: 'Turntable',
+    path: 'M2 6 Q2 4 4 4 H20 Q22 4 22 6 V18 Q22 20 20 20 H4 Q2 20 2 18 Z M5 12 C5 5.5 15 5.5 15 12 C15 18.5 5 18.5 5 12 Z M10 12 H10.1 M19 8 V14 L17 17',
+    match: /\b(?:turntables?|record players?|vinyl players?|phonographs?)\b/i,
+    terms: 'record player vinyl lp phonograph records music stereo deck'
+  },
+  radio: {
+    label: 'Radio',
+    path: 'M2 10 Q2 8 4 8 H20 Q22 8 22 10 V18 Q22 20 20 20 H4 Q2 20 2 18 Z M5 8 L17 2 M5 14 C5 10 11 10 11 14 C11 18 5 18 5 14 Z M15 12 H19 M15 16 H16',
+    match: /\b(?:radios?|fm tuner|boombox(?:es)?)\b/i,
+    terms: 'am fm tuner wireless portable stereo boombox broadcast music stations'
+  },
+  clock: {
+    label: 'Clock',
+    path: 'M3 12 C3 0 21 0 21 12 C21 24 3 24 3 12 Z M12 6 V12 L16 14',
+    match: /\b(?:clocks?|alarm clocks?)\b/i,
+    terms: 'time alarm bedside wall timepiece digital analog'
+  },
+  keyboard: {
+    label: 'Keyboard',
+    path: 'M2 7 Q2 5 4 5 H20 Q22 5 22 7 V17 Q22 19 20 19 H4 Q2 19 2 17 Z M6 9 H6.1 M10 9 H10.1 M14 9 H14.1 M18 9 H18.1 M6 12 H6.1 M10 12 H10.1 M14 12 H14.1 M18 12 H18.1 M8 15.5 H16',
+    match: /\b(?:keyboards?|keypads?)\b/i,
+    terms: 'computer typing keys keypad bluetooth wireless input'
+  },
+  mouse: {
+    label: 'Mouse',
+    path: 'M5 9 C5 0 19 0 19 9 V15 C19 24 5 24 5 15 Z M5 10 H19 M12 2.5 V10 M12 13 V14',
+    match: /\b(?:mouse|trackballs?)\b/i,
+    terms: 'computer mice trackball pointer cursor wireless bluetooth'
+  },
+  monitor: {
+    label: 'Monitor',
+    path: 'M2 6 Q2 4 4 4 H20 Q22 4 22 6 V14 Q22 16 20 16 H4 Q2 16 2 14 Z M12 16 V20 M7 20 H17',
+    match: /\b(?:(?:computer|pc|desktop|external|second|gaming|lcd|led) (?:monitors?|displays?|screens?)|monitors?)\b/i,
+    terms: 'display desktop computer screen external lcd second monitor widescreen'
+  },
+  laptop: {
+    label: 'Laptop',
+    path: 'M5 15 V6 Q5 4 7 4 H17 Q19 4 19 6 V15 M2 15 H22 L20 19 H4 Z M11 15 V16 H13 V15',
+    match: /\b(?:laptops?|macbooks?|chromebooks?|notebook computers?)\b/i,
+    terms: 'notebook computer portable pc macbook chromebook'
+  },
+  desktop: {
+    label: 'Desktop computer',
+    path: 'M2 7 H14 V16 H2 Z M8 16 V20 M5 20 H11 M17 4 H22 V20 H17 Z M19.5 8 H19.6 M19.5 16 H19.6',
+    match: /\b(?:desktops?|computers?|pcs?|imacs?|mac mini|mac studio|workstations?)\b/i,
+    terms: 'computer pc desktop tower workstation imac mac mini mac studio'
+  },
+  tablet: {
+    label: 'Tablet',
+    path: 'M4 4 Q4 2 6 2 H18 Q20 2 20 4 V20 Q20 22 18 22 H6 Q4 22 4 20 Z M11 19 H13 M8 11 L13 6 M8 15 L16 7',
+    match: /\b(?:tablets?|ipads?|kindles?|e[\s-]*readers?|galaxy tab)\b/i,
+    terms: 'ipad kindle ereader android galaxy tab touch screen reading'
+  },
+  landline: {
+    label: 'Landline telephone',
+    path: 'M3 12 V9 C3 3 21 3 21 9 V12 H16 V9 Q12 7 8 9 V12 Z M10 12 H14 L19 17 V20 H5 V17 Z M12 16 H12.1',
+    match: /\b(?:land[\s-]*lines?|telephones?|(?:home|desk|house|cordless|landline|office) phones?)\b/i,
+    terms: 'telephone phone cordless desk handset office home land line calls'
+  },
+  smartphone: {
+    label: 'Smartphone',
+    path: 'M6 5 Q6 2 9 2 H15 Q18 2 18 5 V19 Q18 22 15 22 H9 Q6 22 6 19 Z M10 5 H14 M12 19 H12.1',
+    match: /\b(?:smart[\s-]*phones?|cell[\s-]*phones?|mobile phones?|iphones?|phones?|android phone|pixel phone)\b/i,
+    terms: 'smart phone cell mobile iphone android pixel samsung galaxy cellphone'
+  },
+  house: {label:"House",terms:"home rental cottage apartment condo cabin",match:/^(?:my |our |the |guest |beach |summer )?(?:house|home|apartment|cabin|cottage|rental|condo)$/i,path:"M2 11 L12 3 L22 11 M5 9 V21 H10 V14 H14 V21 H19 V9 M16 6 V4 H19 V8"},
+  bed: {label:"Bed",terms:"bedroom mattress guest sheets linen bedding",match:/\b(?:beds?|bedroom|mattress|bedding|guest room)\b/i,path:"M2 6 V20 M22 20 V13 Q22 10 19 10 H11 V16 M2 16 H22 M5 9 Q7 7 9 10 V13 H5 Z"},
+  crib: {label:"Crib",terms:"nursery cot baby bassinet",match:/\b(?:cribs?|bassinet|baby cot|nursery)\b/i,path:"M3 5 V21 M21 5 V21 M3 8 H21 M3 18 H21 M8 8 V18 M12 8 V18 M16 8 V18 M3 5 Q12 1 21 5"},
+  sofa: {label:"Sofa",terms:"living room couch recliner lounge",match:/\b(?:sofas?|couch|recliner)\b/i,path:"M5 10 V8 Q5 5 8 5 H16 Q19 5 19 8 V10 M6 14 V12 C6 9 2 9 2 12 V16 Q2 18 4 18 H20 Q22 18 22 16 V12 C22 9 18 9 18 12 V14 Z M5 18 V20 M19 18 V20 M12 5 V14"},
+  chair:{label:"Chair",terms:"office stool furniture seat",match:/\b(?:chairs?|stool|desk chair)\b/i,path:"M6 13 V5 Q6 3 8 3 H16 Q18 3 18 5 V13 M4 13 H20 V16 H4 Z M6 16 L5 21 M18 16 L19 21 M10 6 V10 M14 6 V10"},
+  book:{label:"Manual",terms:"guide book instructions information rules handbook",match:/^(?:(?:user|owner|instruction|house) )?(?:manual|book|handbook|instructions|guide|rules)$/i,path:"M12 6 Q8 3 2 5 V19 Q8 17 12 20 Q16 17 22 19 V5 Q16 3 12 6 V20 M6 9 H8 M16 9 H18 M6 13 H8 M16 13 H18"},
+  storage:{label:"Storage box",terms:"boxes carton parcel closet container supplies packing",match:/\b(?:storage|boxes|cardboard box|packing box|closet|parcel)\b/i,path:"M3 7 L12 3 L21 7 V17 L12 21 L3 17 Z M3 7 L12 11 L21 7 M12 11 V21 M7.5 5 L16.5 9 V13"},
+  luggage:{label:"Suitcase",terms:"bags luggage travel",match:/\b(?:suitcases?|luggage|baggage)\b/i,path:"M4 8 Q4 6 6 6 H18 Q20 6 20 8 V18 Q20 20 18 20 H6 Q4 20 4 18 Z M9 6 V3 H15 V6 M8 10 V16 M16 10 V16 M7 20 V22 M17 20 V22"},
+  pet:{label:"Pets",terms:"cat dog feeding food paw",match:/\b(?:pets?|dogs?|puppy|cats?|kitten|litter box)\b/i,path:"M5 18 C5 15 9 11 12 11 C15 11 19 15 19 18 Q19 22 12 20 Q5 22 5 18 Z M2 10 C2 7 5 7 5 10 C5 13 2 13 2 10 Z M7 6 C7 2 10 2 10 6 C10 10 7 10 7 6 Z M14 6 C14 2 17 2 17 6 C17 10 14 10 14 6 Z M19 10 C19 7 22 7 22 10 C22 13 19 13 19 10 Z"},
+  pin:{label:"Location",terms:"map directions address parking",match:/\b(?:location|address|parking|directions|map)\b/i,path:"M20 10 C20 15 12 22 12 22 C12 22 4 15 4 10 C4 0 20 0 20 10 Z M9 10 C9 6 15 6 15 10 C15 14 9 14 9 10 Z"},
+  firstAid:{label:"First aid",terms:"kit medical medicine bandage",match:/\b(?:first[\s-]*aid|medicine cabinet|bandages?)\b/i,path:"M3 9 Q3 7 5 7 H19 Q21 7 21 9 V19 Q21 21 19 21 H5 Q3 21 3 19 Z M9 7 V4 H15 V7 M12 11 V17 M9 14 H15"},
+  laundryBasket:{label:"Laundry basket",terms:"hamper clothes linens towels",match:/\b(?:hamper|laundry basket|clothes basket)\b/i,path:"M2 9 H22 L19 20 H5 Z M6 9 L10 3 M18 9 L14 3 M8 13 L9 16 M12 13 V16 M16 13 L15 16"},
+  sewing:{label:"Sewing machine",terms:"sew quilting embroidery",match:/\b(?:sewing|quilting|embroidery)\b/i,path:"M3 18 H21 V7 Q21 5 19 5 H6 Q3 5 3 8 V12 H8 V10 H14 V18 M5 12 V16 M10 5 V2 M17 9 H18 M3 18 V21 H21 V18"},
+  car:{label:"Car",terms:"vehicle automobile auto truck",match:/\b(?:cars?|automobile|vehicle|truck)\b/i,path:"M3 12 L6 6 Q6 5 8 5 H16 Q18 5 18 6 L21 12 V18 H3 Z M3 12 H21 M5 18 V20 M19 18 V20 M6 15 H8 M16 15 H18 M2 9 H4 M20 9 H22"},
+  ev:{label:"EV charger",terms:"car charger electric vehicle charging station wallbox",match:/\b(?:ev|electric vehicle|car charg(?:er|ing)|wallbox)\b/i,path:"M3 21 V5 Q3 3 5 3 H13 Q15 3 15 5 V21 Z M6 7 H12 M10 10 L7 14 H11 L8 18 M15 11 Q18 11 18 14 V17 C18 20 22 20 22 17 V8 H19 V5 M22 8 V5"},
+  mower:{label:"Lawn mower",terms:"grass lawnmower mowing yard garden",match:/\b(?:lawn[\s-]*)?mowers?\b/i,path:"M2 4 H5 L10 15 M9 15 H21 V18 H20 M15 18 H10 M6 18 C6 15 10 15 10 18 C10 21 6 21 6 18 Z M15 18 C15 15 19 15 19 18 C19 21 15 21 15 18 Z M12 15 V11 H18 V15"},
+  sprinkler:{label:"Sprinkler",terms:"irrigation lawn watering garden",match:/\b(?:sprinklers?|irrigation)\b/i,path:"M3 20 H21 M9 20 V16 H15 V20 M8 16 H16 M12 12 V9 M12 5 V4 M8 12 Q6 8 3 9 M16 12 Q18 8 21 9 M5 5 L6 6 M19 5 L18 6"},
+  pool:{label:"Pool",terms:"swimming pool pump",match:/\b(?:pools?|swimming)\b/i,path:"M7 14 V6 C7 2 11 2 11 6 M15 14 V6 C15 2 19 2 19 6 M7 8 H15 M7 12 H15 M2 16 Q5 14 7 16 Q10 18 12 16 Q15 14 17 16 Q20 18 22 16 M2 20 Q5 18 7 20 Q10 22 12 20 Q15 18 17 20 Q20 22 22 20"},
+  spa:{label:"Hot tub",terms:"spa whirlpool jacuzzi",match:/\b(?:hot[\s-]*tub|spa|jacuzzi|whirlpool bath)\b/i,path:"M2 12 H22 M4 12 Q4 20 9 20 H15 Q20 20 20 12 M7 20 V22 M17 20 V22 M7 8 C4 5 9 5 7 2 M12 8 C9 5 14 5 12 2 M17 8 C14 5 19 5 17 2"},
+  bike:{label:"Bicycle",terms:"bike cycling ebike",match:/\b(?:bikes?|bicycles?|cycling|ebike)\b/i,path:"M2 16 C2 11 9 11 9 16 C9 21 2 21 2 16 Z M15 16 C15 11 22 11 22 16 C22 21 15 21 15 16 Z M5.5 16 L9 9 H16 L12 16 H5.5 M12 16 L8 6 M6 6 H10 M18.5 16 L15 5 H19"},
+  tools:{label:"Toolbox",terms:"tool box tools workshop repair equipment",match:/\b(?:tool[\s-]*box|tools|workshop|tool kit)\b/i,path:"M3 9 Q3 7 5 7 H19 Q21 7 21 9 V19 H3 Z M8 7 V4 H16 V7 M3 12 H21 M7 11 V14 M17 11 V14"},
+  ladder:{label:"Ladder",terms:"steps stepladder",match:/\b(?:step[\s-]*)?ladders?\b/i,path:"M4 21 L9 3 H13 L18 21 M13 3 L11 21 M7 9 H12 M6 14 H11 M5 18 H11 M14 13 H16"},
+  tent:{label:"Tent",terms:"camp camping campsite",match:/\b(?:tent|camping|campsite)\b/i,path:"M2 20 L14 3 M22 20 L10 3 M2 20 H22 M8 20 L12 13 L16 20"},
+  mailbox:{label:"Mailbox",terms:"mail letters post",match:/\b(?:mail[\s-]*box|post[\s-]*box)\b/i,path:"M3 11 Q3 6 8 6 H16 Q21 6 21 11 V16 H3 Z M8 6 Q12 6 12 11 V16 M6 11 H9 M16 11 V3 H20 M10 16 V22 M14 16 V22"},
   toaster: {
     label: 'Toaster',
     path: 'M2 18 V12 Q2 9 5 9 H16 Q19 9 19 12 V18 Q19 20 17 20 H4 Q2 20 2 18 Z M4 9 V7 C1 2 12 2 9 7 V9 M12 9 V6 C9 1 20 1 17 6 V9 M19 13 H22 M14 15 H14.2 M5 20 V21 M16 20 V21',
@@ -790,18 +1330,184 @@ const smIcons = {
     match: /\b(?:house[\s-]*plants?|plants?|garden|herbs?|flowers?|watering|succulents?)\b/i
   }
 };
-function smAutoIcon(title) {
-  if (typeof title !== 'string') return '';
-  const words = title.replace(/[\u2010-\u2015_\u2212]/g, '-');
-  for (const key of Object.keys(smIcons)) {
-    if (smIcons[key].match?.test(words)) return key;
-  }
-  return '';
-}
 
 // Icon choices are local. Only a key from the built-in list can enter a project.
 smIcons.tag = {label: "Label", path: "M3 4 Q3 3 4 3 H12 L21 12 Q22 13 21 14 L14 21 Q13 22 12 21 L3 12 Z M7 7 H7.25"};
 smIcons.link = {label: "Link", path: "M10 7 L12 5 Q16 1 20 5 Q23 8 19 12 L16 15 M14 17 L12 19 Q8 23 4 19 Q1 16 5 12 L8 9 M8 16 L16 8"};
+
+// More specific names, product families and close relatives take precedence.
+// Terms for manual search may be much broader than reliable automatic matches.
+const smGroups = {
+  "Kitchen": "toaster microwave oven coffee kettle fridge dishwasher airFryer blender mixer foodProcessor riceCooker pressureCooker slowCooker grill rangeHood hob waffleIron juicer grinder waterCooler wineCooler freezer iceMaker disposal espresso",
+  "Home": "house bed crib sofa chair keys door doorbell lock garage gate blinds window light lightSwitch alarmPanel smokeAlarm extinguisher sink shower faucet bath towel toilet hairDryer",
+  "Tech": "tv wifi router printer wifiExtender streamingBox smartHub smartWatch gamepad charger cable battery usbStick hardDrive projector videoCamera camera headphones soundbar speaker microphone turntable radio clock keyboard mouse monitor laptop desktop tablet landline smartphone",
+  "Appliances": "washer dryer laundryBasket iron vacuum robotVacuum mop recycling trash sewing fan ceilingFan thermostat ac radiator boiler waterHeater floorHeat fireplace airPurifier humidifier dehumidifier",
+  "Power & water": "generator solar plug outlet breakerPanel waterValve ev",
+  "Outdoors": "plant sprinkler mower pool spa car bike tools ladder tent mailbox",
+  "Everyday": "tag link book storage luggage pet pin firstAid"
+};
+const smSimilar = {
+  generator:"power generator|backup generator|whole house generator|portable generator|genset|gen set|generac|standby power|honda eu2200i",
+  ev:"electric car charger|ev charger|wall connector|tesla charger",
+  robotVacuum:"roomba|robovac|robot vacuum|robot cleaner|floor robot|robot mop|roborock|ecovacs|eufy clean",
+  hairDryer:"blow dryer|hairdryer|blowdryer|dyson supersonic",
+  dryer:"tumble dryer|clothes dryer|laundry dryer",
+  washer:"washing machine|washing machines|washer dryer|laundry machine|washer and dryer|washing instructions",
+  dishwasher:"dish washer|dish washing machine|dishwashing machine|dishwashers",
+  waterHeater:"hot water tank|hot water cylinder|tankless water heater|hot water heater|water heater|hot water system",
+  thermostat:"nest thermostat|ecobee|central heating|temperature control|thermostat",
+  ac:"air conditioning|air conditioner|mini split|heat pump|hvac|window ac|central air|air con",
+  fan:"box fan|table fan|tower fan|exhaust fan|bathroom fan|desk fan",
+  rangeHood:"oven hood|extractor fan|cooker hood|range hood|stove hood",
+  garage:"garage door|garage opener|carport door|garage clicker",
+  lightSwitch:"light switch|dimmer switch|smart switch|wall switch",
+  doorbell:"doorbell|ring doorbell|video doorbell|door chime",
+  lock:"door lock|smart lock|combination lock|deadbolt|padlock|pad lock|gate lock",
+  keys:"key safe|key box|keypad lockbox|key ring|key fob|spare keys|house keys|lockbox",
+  plug:"smart plug|power plug|electrical plug|electric plug|extension strip",
+  breakerPanel:"fuse box|fusebox|breaker box|circuit breaker|electrical panel|fuse panel|switchboard",
+  waterValve:"water shutoff|water shut off|water main|shutoff valve|water stop",
+  light:"desk lamp|floor lamp|porch light|reading light|led strip|philips hue|lamp|bulb",
+  solar:"solar panel|solar panels|inverter system",
+  cable:"charging cable|usb cord|hdmi cable|ethernet cable|power cable|extension cord|extension lead",
+  wifiExtender:"wifi booster|wi fi booster|mesh node|mesh extender|wifi repeater|wi fi extender|wifi extender",
+  router:"wifi router|wi fi router|wireless router|router|modem|mesh system|mesh wifi|eero|orbi",
+  wifi:"wi fi|wifi|wireless network|guest network|hotspot|wlan|internet password",
+  tv:"tv remote|television remote|remote control|roku remote|apple tv remote|fire tv remote|tv set|smart tv|television",
+  streamingBox:"chromecast|streaming stick|apple tv|fire stick|roku stick|media player",
+  gamepad:"nintendo switch|ps4|ps5|xbox|playstation|console|gamepad|gaming console",
+  headphones:"earbuds|earphones|headset|airpods|headphones",
+  smartWatch:"apple watch|smartwatch|fitness tracker|garmin watch|fitbit",
+  speaker:"smart speaker|bluetooth speaker|sound system|echo dot|sonos|alexa|homepod|google home|subwoofer",
+  usbStick:"usb stick|flash drive|thumb drive|pen drive|memory stick|usb drive",
+  hardDrive:"backup drive|external drive|external storage|portable drive|ssd|hard disk|network storage|nas",
+  videoCamera:"baby monitor|security camera|door camera|cctv|webcam|video camera|dash cam|camcorder",
+  battery:"battery pack|power station|power bank|powerbank|portable battery|battery backup|batteries",
+  printer:"scanner|photocopier|3d printer|label maker|laserjet|deskjet|copier|printer",
+  monitor:"computer screen|desktop monitor|external display|display monitor",
+  laptop:"macbook|chromebook|laptop|notebook computer",
+  desktop:"desktop pc|imac|computer tower|workstation|pc",
+  tablet:"ipad|kindle|e reader|ereader",
+  smartphone:"iphone|cell phone|cellphone|mobile phone|android phone|smartphone|pixel phone",
+  charger:"charger|phone charger|wireless charger|charging dock|charging station|power adapter|laptop charger",
+  espresso:"nespresso|espresso|cappuccino|latte machine|milk frother|coffee pod machine",
+  coffee:"keurig|coffee pot|coffee machine|drip coffee|coffeemaker|french press",
+  grinder:"bean grinder|coffee grinder|coffee mill|spice grinder",
+  toaster:"toaster|bread toaster|toaster oven|sandwich maker|panini press|sandwich press",
+  microwave:"microwave oven|microwave|microwaves",
+  oven:"convection oven|stove|gas range|electric range|pizza oven",
+  foodProcessor:"food chopper|food processor|chopping machine",
+  pressureCooker:"instant pot|instapot|multicooker|pressure cooker",
+  slowCooker:"crockpot|crock pot|slow cooker",
+  blender:"nutribullet|vitamix|smoothie maker|immersion blender",
+  airFryer:"airfryer|air fryer|ninja foodi",
+  kettle:"tea kettle|teakettle|electric kettle|tea pot|teapot",
+  wineCooler:"wine fridge|wine chiller|wine refrigerator|wine cooler",
+  fridge:"fridge|mini fridge|refrigerator|fridge freezer",
+  freezer:"chest freezer|deep freeze|freezer",
+  grill:"bbq|barbecue|barbeque|pellet grill|smoker|weber grill",
+  vacuum:"vacuum cleaner|vacuum|dustbuster|hoover|shop vac|dyson|carpet cleaner",
+  mower:"lawn mower|lawnmower|robot mower|ride on mower",
+  sprinkler:"watering system|irrigation|sprinkler|drip system|garden hose",
+  spa:"hot tub|hottub|spa|jacuzzi|whirlpool bath",
+  plant:"houseplants|houseplant|plants|flowers|vegetable garden",
+  pet:"cat feeder|dog feeder|pet feeder|pet food|litter tray|litter box",
+  firstAid:"first aid kit|first aid|medical kit|medicine cabinet",
+  storage:"storage bin|storage box|moving box|storage container|storage unit",
+  tools:"tool chest|power tools|garden tools|tool kit|workbench|toolbox",
+  car:"vehicle|automobile|cars|truck|car",
+};
+function smWords(text) {
+  return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+const smNames = Object.entries(smSimilar).flatMap(([key, words]) =>
+  words.split("|").map(term => [key, term])
+).sort((a, b) => b[1].length - a[1].length);
+const smGroupKeys = Object.entries(smGroups).map(([name, keys]) => [
+  name, keys.split(" ").sort((a,b) => smIcons[a].label.localeCompare(smIcons[b].label, "en"))
+]);
+function smAutoIcon(title) {
+  const words = smWords(title);
+  if (!words) return "";
+  // Only physical generators. A QR code generator is a different thing.
+  if (/\bgenerators?\b/.test(words) && !/\b(?:code|qr|password|image|text|name|number|random|signal|tone|idea|ai|key|report|invoice|video|logo|link|address|noise|prompt|barcode|art) generators?\b/.test(words)) return "generator";
+  const text = " " + words + " ";
+  for (const [key, term] of smNames) {
+    if (text.includes(" " + term + " ")) return key;
+  }
+  if (words === "link" || words === "web link") return "link";
+  for (const [key, drawing] of Object.entries(smIcons)) {
+    if (drawing.match?.test(words)) return key;
+  }
+  return "";
+}
+function smPrints(guide) {
+  if (guide.printIcon === undefined && guide.autoPrintIcon === true) return !!(guide.icon || smAutoIcon(guide.title));
+  return guide.printIcon === true;
+}
+
+function smPicker({guide, choose, close}) {
+  const dialog = Ot.useRef(null);
+  const results = Ot.useRef(null);
+  const [query, setQuery] = Ot.useState("");
+  const [category, setCategory] = Ot.useState("");
+  const suggested = smAutoIcon(guide.title);
+  const q = smWords(query);
+  const related = q && smAutoIcon(q);
+  const parts = q.split(" ").filter(Boolean);
+  const groups = smGroupKeys.filter(([name]) => !category || name === category).map(([name, keys]) =>
+    [name, keys.filter(key => {
+      const item = smIcons[key];
+      const words = smWords([item.label, item.terms, smSimilar[key], name].join(" "));
+      return !q || related === key || parts.every(word => words.includes(word)) ||
+        words.replaceAll(" ", "").includes(q.replaceAll(" ", ""));
+    })]
+  ).filter(([, keys]) => keys.length);
+  Ot.useLayoutEffect(() => {
+    const panel = dialog.current;
+    panel.showModal();
+    return () => panel.close();
+  }, []);
+  Ot.useLayoutEffect(() => { results.current.scrollTop = 0; }, [query, category]);
+  return z.jsxs("dialog", {
+    ref: dialog, className: "smChooser", "aria-labelledby": "smPickerTitle",
+    onCancel: event => { event.preventDefault(); event.stopPropagation(); close(); },
+    children: [
+      z.jsxs("div", {className: "dialogHead", children: [
+        z.jsx("h2", {id: "smPickerTitle", children: "Choose icon"}),
+        z.jsx("button", {type: "button", "aria-label": "Close icons", onClick: close, children: z.jsx(xa, {})}),
+      ]}),
+      z.jsxs("div", {className: "smFind", children: [
+        z.jsx("input", {type: "search", maxLength: 64, "aria-label": "Search icons",
+          placeholder: "Search icons", value: query, autoComplete:"off",
+          onChange: e => { setQuery(e.target.value); setCategory(""); }}),
+        z.jsxs("select", {"aria-label": "Icon category", value: category,
+          onChange: e => { setCategory(e.target.value); setQuery(""); },
+          children: [
+            z.jsx("option", {value:"",children:"All icons"}),
+            ...smGroupKeys.map(([label]) => z.jsx("option", {value:label,children:label},label)),
+          ]}),
+      ]}),
+      z.jsxs("button", {type:"button", className:"smAuto", "aria-pressed": !guide.icon,
+        "aria-label": "Automatic", onClick: () => choose(undefined),
+        children:[z.jsx(smGlyph, {name: suggested || "tag",size:22}), "Automatic", z.jsx("span", {children: suggested ? smIcons[suggested].label : "Use the name"}), !guide.icon && z.jsx(hn,{size:18})]}),
+      z.jsx("div", {ref:results, className: "smResults", children: groups.length ?
+        groups.map(([label, keys]) => z.jsxs("div", {className:"smGroup", children:[
+          z.jsx("h3", {children:label}),
+          z.jsx("div", {className:"smChoices", children: keys.map(key =>
+            z.jsxs("button", {type:"button", "aria-pressed": guide.icon === key, onClick: () => choose(key),
+              children:[z.jsx(smGlyph, {name:key, size:26}), z.jsx("span",{children:smIcons[key].label})]}, key))})
+        ]},label)) :
+        z.jsxs("div", {className:"smEmpty", role:"status",children:[
+          z.jsx("p",{children:"No match. Try a simpler name or print without an icon."}),
+          z.jsx("button", {type:"button",onClick:()=>{setQuery("");setCategory("");}, children:"Show all icons"}),
+        ]})
+      }),
+    ]
+  });
+}
+
 function smIconKey(guide) {
   if (guide.icon && Object.prototype.hasOwnProperty.call(smIcons, guide.icon)) return guide.icon;
   return smAutoIcon(guide.title) || "tag";
@@ -845,16 +1551,12 @@ function smGuideName({guide, change}) {
           title: "Choose icon", onClick: () => setOpen(!open),
           children: [z.jsx(smGlyph, {name}), z.jsx("i", {"aria-hidden": true})]}),
       ]}),
-      open && z.jsxs("div", {className: "smChoices", role: "group", "aria-label": "Choose icon", children: [
-        z.jsx("button", {type: "button", className: "smAuto", "aria-pressed": !guide.icon,
-          onClick: () => choose(undefined), children: "Automatic"}),
-        ...Object.entries(smIcons).map(([key, drawing]) =>
-          z.jsx("button", {type: "button", "aria-pressed": guide.icon === key,
-            "aria-label": drawing.label, title: drawing.label, onClick: () => choose(key),
-            children: z.jsx(smGlyph, {name: key})}, key)),
-      ]}),
+      open && z.jsx(smPicker, {guide, choose, close: () => {
+        setOpen(false);
+        trigger.current?.focus({preventScroll:true});
+      }}),
       z.jsxs("label", {className: "smPrintChoice", children: [
-        z.jsx("input", {type: "checkbox", checked: !!guide.printIcon,
+        z.jsx("input", {type: "checkbox", checked: smPrints(guide),
           onChange: e => change({printIcon: e.target.checked})}),
         "Print icon on label",
       ]}),
@@ -986,7 +1688,7 @@ function rp() {
       ));
   }
   function w(b) {
-    !n && l && (i(""), u(""), p(b || { ...mi(vg()), kind: "text" }));
+    !n && l && (i(""), u(""), p(b ? (demo ? {...b, autoPrintIcon: true} : b) : { ...mi(vg()), kind: "text", autoPrintIcon: true }));
   }
   let T = !demo && e.guides.some((b) => b.id === c?.id);
 
