@@ -384,3 +384,38 @@ body:has(#desk dialog[open]){overflow:hidden}
  #desk .projectTools button{font-size:14px}
  #desk .projectTools button svg{width:16px}
 }
+
+/* ShowMe guide name, optional label icon and small screens */
+#desk .smNameLine{display:flex;align-items:stretch;gap:9px;margin-top:7px}
+#desk .form .smNameLine input:not([type=file]){min-width:0;flex:1;margin:0}
+#desk .smPick{background:var(--light);border-radius:11px;gap:9px;min-width:66px}
+#desk .smPick i{width:7px;height:7px;border-right:1.75px solid;border-bottom:1.75px solid;transform:translateY(-2px) rotate(45deg)}
+#desk .smPick[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+#desk .smChoices{margin:10px 0 4px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--light);border-radius:15px;padding:8px}
+#desk .smChoices button{border-radius:9px;min-height:44px;font-size:15px;font-weight:600}
+#desk .smChoices .smAuto{grid-column:1/-1;min-height:38px;margin-bottom:3px}
+#desk .smChoices button[aria-pressed=true]{background:var(--ink);color:white}
+#desk .form label.smPrintChoice{display:flex;align-items:center;width:fit-content;gap:9px;min-height:40px;margin:6px 0 -9px;font-size:15px;font-weight:500;cursor:pointer}
+#desk .form .smPrintChoice input[type=checkbox]{appearance:auto;width:19px;height:19px;accent-color:var(--ink);cursor:pointer;padding:0;margin:0}
+#desk .selectGuide .rowIcon{flex:none;width:22px;height:22px;margin:0}
+#desk .wrap[data-example=true] .projectTools{justify-content:flex-end}
+#desk:has(.wrap[data-example=true])+.project-note{display:none}
+@media(hover:hover){
+ #desk .smChoices button:hover:not([aria-pressed=true]),#desk .smPick:hover{background:#e4e4e9}
+}
+@media(max-width:420px){
+ #desk .smChoices{gap:2px;padding:5px}
+ #desk .smChoices button{min-height:42px}
+ #desk .makerTools button.add{padding:0 11px}
+}
+@media(max-width:374px){
+ #desk .rowName .rowIcon{display:block;width:18px;height:18px;margin:0}
+ #desk .rowName{gap:5px}
+ #desk .makerTools{gap:5px}
+ #desk .makerTools button,#desk .makerTools button.add{font-size:13px;padding:0 8px}
+}
+@media(max-width:350px){
+ #desk .smChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #desk .makerTools{width:100%}
+ #desk .makerTools button{flex:1}
+}
