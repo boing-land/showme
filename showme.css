@@ -1,0 +1,386 @@
+*{box-sizing:border-box;margin:0}
+body{color:#0b0b0f;background:#f5f5f7;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.015em}
+main{width:min(1080px,100% - 80px);margin:42px auto 60px}
+h1 img{display:block;width:192px;height:auto}
+.intro,.project-note{max-width:580px;margin-top:18px;color:#515154;text-wrap:pretty}
+.project-note{font-size:16px}
+#desk:has(.library)+.project-note{display:none}
+@media(max-width:850px){main{max-width:600px;margin-top:26px}h1 img{width:164px}}
+@media(max-width:700px){main{width:calc(100% - 40px)}.intro{margin-top:14px;font-size:16px}}
+@media print{h1:has(img),.intro,.project-note{display:none}}
+#desk .ProseMirror{position:relative}#desk .ProseMirror{word-wrap:break-word;white-space:pre-wrap;white-space:break-spaces;-webkit-font-variant-ligatures:none;font-variant-ligatures:none;font-feature-settings:"liga" 0}#desk .ProseMirror pre{white-space:pre-wrap}#desk .ProseMirror li{position:relative}#desk .ProseMirror-hideselection *::selection{background:transparent}#desk .ProseMirror-hideselection *::-moz-selection{background:transparent}#desk .ProseMirror-hideselection{caret-color:transparent}#desk .ProseMirror [draggable][contenteditable=false]{user-select:text}#desk .ProseMirror-selectednode{outline:2px solid #8cf}#desk li.ProseMirror-selectednode{outline:none}#desk li.ProseMirror-selectednode:after{content:"";position:absolute;inset:-2px -2px -2px -32px;border:2px solid #8cf;pointer-events:none}#desk img.ProseMirror-separator{display:inline!important;border:none!important;margin:0!important}
+
+#desk{color-scheme:light;--bg:#f5f5f7;--stage:#e8e8ed;--ink:#0b0b0f;--grey:#525257;--line:#d9d9de;--rust:#c33c15;--edge:#dcdce1;--light:#eeeff2}
+#desk *{box-sizing:border-box}
+#desk{margin:0;background:var(--bg);color:var(--ink);font:16px/1.32 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em}
+#desk button,#desk input,#desk textarea{font:inherit;color:inherit}
+#desk button,#desk a,#desk label,#desk input,#desk textarea,#desk summary{-webkit-tap-highlight-color:transparent}
+#desk button,#desk a{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;text-decoration:none;color:inherit;padding:0;cursor:pointer;touch-action:manipulation;transition:background-color .13s,opacity .13s}
+#desk button:focus-visible,#desk a:focus-visible,#desk input:focus-visible,#desk textarea:focus-visible,#desk summary:focus-visible,#desk .attach:focus-within{outline:3px solid #da481b;outline-offset:2px}
+#desk button:active:not(:disabled){opacity:.67}
+#desk button:disabled{opacity:.4;cursor:default}
+#desk button svg,#desk a svg{flex-shrink:0}
+#desk h1,#desk h2,#desk h3,#desk p{margin:0}
+#desk h1{font-size:39px;font-weight:650;letter-spacing:-.045em;line-height:1.18}
+#desk h2{font-size:23px;letter-spacing:-.025em;font-weight:630}
+#desk h3{font-size:19px;letter-spacing:-.023em;font-weight:600}
+#desk .wrap{width:min(1148px,90%);margin:auto;padding:30px 0 38px}
+#desk header{display:flex;align-items:center;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--line)}
+#desk .brand{display:block;width:164px;height:auto}
+#desk .goAll{font-size:17.5px;font-weight:500;gap:4px;min-height:36px}
+#desk .workspace{display:grid;grid-template-columns:minmax(375px,472fr) minmax(0,616fr);grid-template-rows:auto 1fr;column-gap:5.22%;padding-top:24px;align-items:start}
+#desk .controls{min-width:0}
+#desk .titleBar,#desk .listHeading,#desk .previewHeading,#desk .marks,#desk .dialogHead,#desk .wideBar,#desk .dialogActions{display:flex;align-items:center;justify-content:space-between}
+#desk .titleBar{margin:0 0 22px}
+#desk .listHeading{margin-bottom:9px;min-height:26px}
+#desk .add{font-size:17px;font-weight:600;color:var(--rust);min-height:28px;gap:5px}
+#desk .add svg{stroke-width:2.4}
+#desk .mobile{display:none}
+#desk .guideList{background:#fff;border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+#desk .guideRow{min-height:64px;display:flex;align-items:center;gap:8px;margin-left:18px;padding-right:6px}
+#desk .guideRow+.guideRow{border-top:1px solid #e5e5e9}
+#desk .rowName{flex:1;min-width:0;text-align:left;justify-content:flex-start;gap:11px;min-height:50px;font-size:19px;font-weight:600;letter-spacing:-.023em}
+#desk .rowName span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#desk .rowIcon{margin-right:3px}
+#desk .rowName svg:last-child{color:#717178}
+#desk .counter{display:flex;align-items:center;background:var(--light);border-radius:10px;padding:2px 0;min-width:116px;height:36px}
+#desk .counter input{padding:0;width:42px;height:100%;font-weight:600;font-size:17px;text-align:center;background:white;box-shadow:0 1px 3px #0001;border-radius:8px;border:0}
+#desk .counter button{width:37px;min-height:40px}
+#desk .counter svg{stroke-width:2.25px}
+#desk .cross{width:39px;height:44px;color:#7a7d84}
+#desk .field{margin-top:26px}
+#desk .field h3{margin-bottom:10px}
+#desk .seg{display:flex;align-items:stretch;padding:4px;border-radius:13px;background:var(--stage);color:var(--grey);min-height:46px}
+#desk .seg button{font-size:16px;letter-spacing:-.017em;font-weight:590;position:relative;flex:1;flex-direction:column;gap:3px;border-radius:10px}
+#desk .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #11111a20,0 0 0 .5px #0000000a}
+#desk .seg button[aria-pressed=false]+button[aria-pressed=false]:before{content:"";width:1px;height:42%;background:#cfcfd6;position:absolute;left:0}
+#desk .sizes{height:64px}#desk .sizes button,#desk .stock button{font-size:17px}
+#desk .sizes small{font-size:14px;color:#585860;font-weight:450}
+#desk .layouts{height:78px}#desk .layouts button{gap:6px}
+#desk .stock{height:51px}
+#desk .marks{margin-top:21px;cursor:pointer;font-size:18px;font-weight:500;min-height:30px}
+#desk .marks input{appearance:none;width:46px;height:28px;border-radius:28px;background:#c9c9d0;cursor:pointer;transition:background .18s;margin:0}
+#desk .marks input:before{content:"";margin:2px;width:24px;height:24px;display:block;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .15s}
+#desk .marks input:checked{background:#32bd60}
+#desk .marks input:checked:before{transform:translateX(18px)}
+#desk .actions{margin-top:29px;padding-top:29px;border-top:1px solid var(--line)}
+#desk .downloadLine{display:flex;align-items:center;gap:21px}
+#desk .primary{background:var(--ink);color:white;font-size:17px;font-weight:600;min-height:49px;letter-spacing:-.01em;border-radius:13px;padding:0 20px;box-shadow:0 1px 1px #0002}
+#desk .download{min-height:52px;gap:14px;font-size:18px;white-space:nowrap;padding:0 20px 0 23px}
+#desk .download i{border-radius:50%;width:9px;height:9px;background:#f45522;box-shadow:0 0 0 3px #542316}
+#desk .download span{display:none}
+#desk .desktopTotal{font-size:17px;font-weight:500;color:var(--grey)}
+#desk .access,#desk .hint,#desk .help,#desk .averyNote,#desk .warning,#desk .alert{font-size:15px;line-height:1.45;color:#62626b;margin-top:13px;letter-spacing:0}
+#desk .averyNote a,#desk .alert button{color:var(--rust);font-weight:600}
+#desk .alert{background:#fff;border:1px solid #f9ba98;border-radius:12px;color:#8c3612;padding:14px}#desk .alert button{margin-left:12px}
+#desk .warning{color:#ab300f}
+#desk .preview{grid-column:2;grid-row:1/3;min-width:0;position:sticky;top:17px}
+#desk .previewHeading{margin:0 0 23px}#desk .previewHeading .seg{width:191px;min-height:43px}
+#desk .stage{position:relative;display:flex;align-items:center;justify-content:center;background:var(--stage);border-radius:27px;padding:30px 7.14% 36px;min-height:300px;aspect-ratio:616/749}
+#desk .paper{position:relative;background:white;display:block;width:100%;height:auto;max-height:100%;box-shadow:0 8px 22px #0e101513,0 1px 3px #1110191a}
+#desk .fourSix{width:86.27%}
+#desk .singleLabel{border-radius:2.7% / 5.4%;width:91%}
+#desk .singleLabel.vertical{border-radius:4% / 2%;max-width:58%;max-height:100%;width:auto;height:90%}
+#desk .paperInfo{position:absolute;bottom:5px;left:0;width:100%;display:flex;justify-content:center;gap:12px;font-size:14.5px;font-weight:500;line-height:25px;color:#57575e;letter-spacing:0;padding:0 12px}
+#desk .paperInfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .expand{width:40px;height:44px;position:absolute;bottom:0;right:5px;color:#62626b;border-radius:50%}
+#desk .pager{display:flex;justify-content:center;align-items:center;gap:7px;font-size:15px;margin-top:10px;font-weight:500}
+#desk .pager button{border-radius:50%;width:36px;height:36px;background:white}
+#desk .pager span{max-width:67%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#desk .empty,#desk .emptyPreview{width:100%;min-height:86px;text-align:center;padding:18px;font-size:17px;line-height:1.5;color:var(--grey);font-weight:550}
+#desk .library{max-width:800px;margin:40px auto 0}#desk .library .hint{margin:15px 0 22px}
+#desk .selectionBar{display:flex;align-items:center;gap:20px;font-weight:600;margin-bottom:3px;flex-wrap:wrap}
+#desk .selectionBar span{margin-right:auto;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#desk .selectionBar button{font-size:15px;min-height:44px;min-width:44px;letter-spacing:-.02em}
+#desk .library .guideRow{min-height:80px;padding-right:18px;gap:12px}
+#desk .selectGuide{display:flex;align-items:center;gap:15px;align-self:stretch;flex:1;min-width:0;padding:11px 0;cursor:pointer;font-size:19px;font-weight:600;letter-spacing:-.023em;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#desk .selectionCircle{display:grid;place-items:center;position:relative;flex:none}
+#desk .selectionCircle input{appearance:none;-webkit-appearance:none;cursor:pointer;margin:0;width:24px;height:24px;border-radius:50%;border:1.6px solid #94949c;background:white}
+#desk .selectionCircle input:checked{background:#187344;border-color:#187344}
+#desk .selectionCircle svg{position:absolute;pointer-events:none;color:white;visibility:hidden}
+#desk .selectionCircle input:checked+svg{visibility:visible}
+#desk .editGuide{width:44px;height:44px;border-radius:50%;color:#62626a;flex:none}
+#desk .library .guideRow small{display:block;font-size:14px;font-weight:400;color:#65656a;letter-spacing:0;margin-top:3px}
+#desk .printSelection{position:sticky;bottom:0;z-index:1;padding:16px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+#desk .printSelection .primary{width:100%}
+#desk .projectTools{display:flex;gap:24px;align-items:center;justify-content:space-between;margin:0 0 16px;flex-wrap:wrap}
+#desk .projectTools button,#desk .dialogActions button{font-size:16px;font-weight:600;min-height:46px}
+
+#desk dialog{padding:0;border:0;color:var(--ink);border-radius:24px;margin:auto;width:min(548px,95vw);max-width:none;background:white;max-height:93dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 100px #0002}
+#desk dialog::backdrop{background:#10101559;backdrop-filter:blur(4px)}
+#desk .editor{scroll-padding-top:88px;scroll-padding-bottom:135px}
+#desk .dialogHead,#desk .dialogFoot,#desk .wideBar{background:#fffffff7;padding:14px 25px;z-index:3;position:sticky;backdrop-filter:blur(12px)}
+#desk .dialogHead,#desk .wideBar{top:0;border-bottom:1px solid var(--line)}
+#desk .dialogHead button,#desk .wideBar>button{background:var(--light);border-radius:100%;height:36px;width:36px}
+#desk .dialogHead button svg{width:20px}
+#desk .dialogFoot{bottom:0;border-top:1px solid var(--line)}
+#desk .dialogFoot .warning{margin:0 0 10px}
+#desk .dialogActions>button:first-child{padding-right:12px}
+#desk .form{border:none;min-width:0;margin:0;display:flex;flex-direction:column;gap:18px;padding:22px 25px 25px}
+#desk .form label,#desk summary{display:block;font-weight:600;font-size:16px}
+#desk .form input:not([type=file]),#desk textarea{display:block;font-size:17px;font-weight:400;border:1px solid #d0d0d6;border-radius:11px;margin-top:7px;background:#fbfbfc;padding:11px 12px;width:100%;resize:vertical;line-height:1.42}
+#desk .mode .seg button{font-size:15px}
+#desk .form .help{font-size:14px;margin:0}#desk .mode .help{margin-top:8px}
+#desk .attachments{display:flex;gap:10px}#desk .form .attach{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;position:relative;min-height:46px;background:var(--light);border-radius:12px;cursor:pointer}
+#desk .hiddenFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#desk .asset,#desk .figure{display:block;position:relative;margin-top:12px}
+#desk .figure img,#desk video{display:block;width:100%;height:auto;border-radius:13px}
+#desk .asset .figure{width:100%;cursor:crosshair}
+#desk .ring{border-radius:100%;position:absolute;width:12%;aspect-ratio:1;border:4px solid #ed382c;box-shadow:0 0 0 1px white,0 1px 5px #0003,inset 0 0 0 1px white;transform:translate(-50%,-50%);pointer-events:none}
+#desk .removeMedia{position:absolute;top:9px;right:9px;background:white;box-shadow:0 2px 5px #0003;border-radius:100%;height:36px;width:36px}
+#desk details{border-top:1px solid var(--line);padding:18px 0 0}#desk details label{margin-top:18px}
+#desk summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer}#desk summary::-webkit-details-marker{display:none}
+#desk details[open] summary svg{transform:rotate(180deg)}
+#desk .danger{justify-content:flex-start;color:#b33015;font-size:15px;font-weight:550;min-height:36px}
+#desk .review{padding:20px 25px}#desk .labelProof{background:var(--stage);border-radius:15px;padding:21px;display:flex;justify-content:center;height:242px}
+#desk .labelProof svg{max-height:100%;height:100%;width:auto;max-width:100%}
+#desk .enlarged{background:var(--stage);width:min(96vw,1000px);height:95dvh;max-height:95dvh;display:flex;flex-direction:column}
+#desk .enlarged .pager{margin:0}#desk .enlargeView{padding:22px;display:flex;align-items:center;justify-content:center;min-height:0;flex:1;overflow:auto}
+#desk .enlargeView svg{max-height:100%;width:auto;max-width:100%;height:auto}
+#desk .viewer,#desk .reader:not(.inline){width:min(640px,calc(100% - 40px));margin:32px auto}
+#desk .viewer .reader{width:100%}
+#desk .reader .brand{width:128px;margin-bottom:36px}#desk .reader h1{overflow-wrap:anywhere;margin:0 0 22px}
+#desk .reader.inline{padding:22px 0 0}#desk .inline h1{font-size:30px}
+#desk .reader ol{list-style:none;counter-reset:step;margin:15px 0;padding:0}
+#desk .reader li{font-size:20px;line-height:1.5;overflow-wrap:anywhere;display:flex;gap:14px;counter-increment:step;padding:14px 0}
+#desk .reader li+li{border-top:1px solid var(--line)}
+#desk .reader ol:not(.single) li:before{content:counter(step);flex:none;display:grid;place-items:center;font-weight:600;font-size:16px;width:31px;height:31px;border-radius:50%;background:var(--ink);color:white}
+#desk .stamp,#desk .printGuide{font-size:15px;color:var(--grey);margin:22px auto 10px}
+#desk .visit{display:flex;width:100%}#desk .printDate{display:none}
+@media(hover:hover){#desk .add:hover,#desk .goAll:hover,#desk .rowName:hover,#desk .cross:hover,#desk .visitLink:hover,#desk .counter button:hover,#desk .projectTools button:not(.primary):hover{color:var(--rust)}#desk .primary:hover{background:#28282b}#desk .expand:hover{color:black}}
+@media(max-width:1100px){#desk .wrap{width:93%}#desk .workspace{column-gap:3.5%}#desk .guideRow{margin-left:13px;gap:5px}#desk .rowName{font-size:17px;gap:8px}#desk .counter{min-width:100px}#desk .counter button{width:32px}#desk .counter input{width:36px}#desk .desktopTotal{font-size:15px}#desk .downloadLine{gap:12px}#desk .field{margin-top:20px}#desk .stage{padding:22px 7.14% 32px}#desk .desktopTotal{line-height:1.2}}
+@media(max-width:850px){
+  #desk .wrap{width:min(91.4%,560px);padding:16px 0 max(19px,env(safe-area-inset-bottom))}
+  #desk header{padding-bottom:15px}#desk .brand{width:137px}#desk .goAll{font-size:16.5px;min-height:30px;gap:2px}
+  #desk .workspace{display:flex;flex-direction:column;padding-top:14px;gap:0}
+  #desk .workspace>div,#desk .preview{width:100%}
+  #desk h1{font-size:30px}#desk h2{font-size:21px}#desk h3{font-size:17px}
+  #desk .titleBar{margin-bottom:10px}#desk .listHeading,#desk .desktopTotal,#desk .settings{display:none}
+  #desk .mobile,#desk .paperInfo .mobile{display:flex}#desk .settings.open{display:block;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  #desk .guideList{border-radius:15px}
+  #desk .guideRow{min-height:53px;margin-left:15px;gap:7px;padding-right:4px}
+  #desk .rowName{gap:9px;font-size:17.5px;min-height:48px}#desk .rowIcon{width:24px;margin-right:4px}
+  #desk .counter{height:34px;min-width:108px}#desk .counter input{width:39px;font-size:16px}#desk .counter button{width:34.5px}
+  #desk .cross{width:38px}#desk .settingSummary{font-size:16px;min-height:53px;width:100%;font-weight:500;letter-spacing:-.02em;justify-content:flex-start;border-bottom:1px solid var(--line);gap:12px}
+  #desk .settingSummary svg:last-child{margin-left:auto;color:#737379}
+  #desk .preview{position:relative;top:0}#desk .previewHeading{margin:11px 0 12px}#desk .previewHeading .seg{min-height:38px;width:165px}
+  #desk .previewHeading button,#desk .layouts button{font-size:15px}
+  #desk .stage{aspect-ratio:402/451;padding:4.22% 9.95%;border-radius:22px;min-height:0;margin-bottom:42px}
+  #desk .expand{bottom:9px;right:1px;width:9%}#desk .expand svg{width:65%}
+  #desk .paperInfo{bottom:-36px;justify-content:space-between;padding:0;font-size:14.5px}#desk .pager{margin-top:0;margin-bottom:8px}
+  #desk .actions{border:0;margin:0;padding:0}#desk .downloadLine{margin-top:0}#desk .download{width:100%;font-size:17.5px;min-height:52px;gap:12px}
+  #desk .download span{display:block;border-left:1px solid #53545a;font-size:17px;line-height:1.05;padding-left:13px;font-weight:500}
+  #desk .access{font-size:14px;text-align:center}#desk .library{margin-top:22px}
+  #desk .library .guideRow{gap:4px;padding-right:12px;margin-left:14px;min-height:72px}
+  #desk .library .hint{margin:13px 0 10px}
+  #desk .selectionBar{gap:15px;font-size:16px}
+  #desk .selectGuide{font-size:17.5px;gap:12px}
+  #desk .library .visitLink svg{display:none}
+  #desk .projectTools{gap:10px}
+  #desk dialog{width:100%;max-width:560px;border-radius:23px 23px 0 0;margin:auto auto 0;max-height:96dvh}
+  #desk .form,#desk .review{padding:18px}#desk .dialogHead,#desk .dialogFoot{padding:12px 18px}
+  #desk .dialogFoot{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #desk .editor:has(input:focus,textarea:focus) .dialogFoot{position:relative}
+  #desk .form input,#desk .form textarea{scroll-margin-block:80px}
+  #desk .enlarged{width:100%;height:100dvh;max-height:100dvh;border-radius:0}#desk .wideBar{padding:11px 17px}
+  #desk .enlargeView{padding:10px}
+  #desk .reader li{font-size:18px}
+}
+@media(max-width:407px){
+  #desk .guideRow{margin-left:12px;gap:4px}#desk .rowName{gap:7px;font-size:16px}#desk .rowName .rowIcon{width:21px;margin-right:2px}#desk .cross{width:33px}
+  #desk .counter{min-width:98px}#desk .counter button{width:31px}#desk .counter input{width:36px}
+  #desk .settingSummary{font-size:15px;gap:8px}#desk .paperInfo{font-size:13.5px}
+  #desk .mode .seg button{font-size:14px}#desk .form .attach{font-size:15px}
+}
+@media(max-width:360px){
+  #desk .rowName svg:last-child{display:none}#desk .rowName{font-size:15px}#desk .guideRow{margin-left:8px}
+  #desk .counter{min-width:88px}#desk .counter input{width:30px}#desk .counter button{width:29px}
+  #desk .settingSummary,#desk .layouts button,#desk .sizes small{font-size:13px}
+  #desk h1{font-size:26px}#desk h2{font-size:18px}#desk .previewHeading .seg{width:145px}
+  #desk .paperInfo{font-size:12.5px}#desk .download{font-size:16px;gap:9px}#desk .download span{font-size:15px}
+  #desk .projectTools button{font-size:14px}
+  #desk .selectionBar,#desk .selectionBar button{font-size:14px;gap:8px}
+  #desk .library .guideRow small{font-size:13px}
+}
+@media print{
+  #desk{background:white;color:black}#desk .viewer,#desk .reader:not(.inline){width:100%;margin:0}
+  #desk .viewer video,#desk .visit,#desk .printGuide button,#desk .viewer .brand{display:none}#desk .printDate{display:block}
+  #desk .reader li,#desk .reader .figure{break-inside:avoid}#desk .figure img{max-height:8in;object-fit:contain}
+  #desk .reader ol:not(.single) li:before{color:black;background:none;border:1px solid}
+}
+
+/* Guide actions */
+#desk button.add,#desk button.goAll,#desk .library a.visitLink{
+  border-radius:999px;min-height:40px;padding:0 16px;gap:7px;
+  font-size:16px;font-weight:590;letter-spacing:-.023em;white-space:nowrap;
+  box-shadow:0 1px 3px #0b0b0f0c,0 0 0 .5px #0b0b0f0b;
+}
+#desk button.add{background:var(--ink);color:white;padding:0 16px 0 13px;gap:5px}
+#desk button.goAll{background:white;color:var(--ink)}
+#desk .library a.visitLink{background:#f0f0f3;color:var(--ink);min-height:36px;font-size:15px}
+#desk .reader .visit{border-radius:99px}
+@media(hover:hover){
+  #desk button.add:hover{background:#2a2a2d;color:white}
+  #desk button.goAll:hover,#desk .library a.visitLink:hover{background:#e6e6ea;color:var(--ink)}
+  #desk .selectionBar button:hover:enabled{text-decoration:underline;text-underline-offset:3px}
+  #desk .selectGuide:hover input:not(:checked){border-color:#187344;background:#edf8f2}
+  #desk .editGuide:hover{background:var(--light);color:var(--ink)}
+}
+@media(forced-colors:active){
+  #desk .selectionCircle input{appearance:auto}
+  #desk .selectionCircle svg{display:none}
+}
+
+/* A single field for editing and formatting instructions */
+#desk .fieldTitle{font-weight:600;cursor:text}
+#desk .mini{margin-top:7px;border-radius:13px;border:1px solid #d0d0d6;background:#fbfbfc}
+#desk .mini:focus-within{border-color:#94949d;box-shadow:0 0 0 2px #1111180a;background:white}
+#desk .tools{display:flex;align-items:center;gap:4px;min-height:46px;padding:3px 7px;background:#f0f0f3;border-bottom:1px solid #dddde2;border-radius:12px 12px 0 0;position:relative;z-index:2;user-select:none;-webkit-user-select:none}
+#desk .tools>button,#desk .tools .typeButton{flex:0 1 40px;min-width:0;height:39px;border-radius:9px;line-height:1;font-size:18px;font-weight:550}
+#desk .tools>i{display:block;flex:0 0 1px;height:20px;margin:0 5px;background:#d2d2d7}
+#desk .typeMenu{flex:none;position:relative}
+#desk .tools .typeButton{padding:0 7px;gap:3px;letter-spacing:-.06em}
+#desk .tools .typeButton svg{color:#696971}
+#desk .tools>button[aria-pressed=true],#desk .tools .typeButton:is([aria-pressed=true],[aria-expanded=true]){background:white;color:var(--ink);box-shadow:0 1px 4px #10101524,0 0 0 .5px #1515150a}
+#desk .textChoices{position:absolute;top:calc(100% + 5px);left:-2px;background:#fffffff7;backdrop-filter:blur(14px);padding:5px;border-radius:16px;box-shadow:0 4px 24px #11112026,0 0 0 .5px #11112022;min-width:199px}
+#desk .textChoices button{width:100%;height:45px;padding:0 11px;border-radius:11px;justify-content:space-between;text-align:left;letter-spacing:-.025em;font-size:17px}
+#desk .textChoices button.heading{font-size:21px;font-weight:700}
+#desk .textChoices button.subheading{font-size:18px;font-weight:600}
+#desk .textChoices button[aria-pressed=true]{background:var(--light)}
+@media(hover:hover){#desk .tools button:hover{background:#ffffffb0}}
+#desk .writing{position:relative;cursor:text}
+#desk .writing .ProseMirror{padding:11px 12px;outline:0;min-height:min(126px,var(--writing-room,126px));max-height:var(--writing-room,236px);overflow-y:auto;scroll-padding-block:12px;caret-color:#e8402f;font-size:17px;line-height:1.43;letter-spacing:-.01em;overflow-wrap:anywhere}
+#desk .writing.blank:before{content:'Type or dictate instructions…';pointer-events:none;position:absolute;top:11px;left:12px;font-size:17px;line-height:1.43;color:#797981;letter-spacing:-.01em}
+#desk .writing :is(p,h2,h3,ol,ul){margin:0}
+#desk .writing :is(ol,ul){padding-inline-start:1.52em}
+#desk .writing li::marker{font-weight:500}
+#desk .writing h2{font-size:1.32em;font-weight:720}#desk .writing h3{font-size:1.11em;font-weight:625}
+#desk .writing :is(ul,ol,h2,h3):not(:first-child){margin-top:5px}
+#desk .writing :is(h2,h3):not(:last-child){margin-bottom:3px}
+#desk .mini :is(u,em,strong),#desk .reader .instructionText :is(u,em,strong){text-underline-offset:.12em}
+#desk .editor:has(.ProseMirror:focus) .dialogFoot{position:relative}
+#desk .reader .instructionText{overflow-wrap:anywhere;white-space:pre-wrap;font-size:19px;line-height:1.5;margin:17px 0}
+#desk .instructionText p+p{margin-top:.43em}
+#desk .instructionText h2,#desk .instructionText h3{margin:1.1em 0 .28em;font-weight:700;line-height:1.25}
+#desk .instructionText h2{font-size:1.38em}#desk .instructionText h3{font-size:1.12em;font-weight:630}
+#desk .instructionText h2+h3{margin-top:.54em}
+#desk .instructionText>:first-child{margin-top:0}
+#desk .reader .instructionText ul{list-style:disc;padding-left:1.25em;margin:.48em 0 .7em}
+#desk .reader .instructionText ul li{display:list-item;font-size:inherit;line-height:inherit;border:0;padding:.13em 0 .13em .14em}
+#desk .reader .instructionText ul li::marker{font-size:1em}
+#desk .reader .instructionText ol{margin:.35em 0 .65em}
+#desk .reader .instructionText ol li{font-size:inherit;padding:10px 0}
+#desk .reader .instructionText li div{min-width:0}
+@media(max-width:850px){
+  #desk .wrap>header{padding-bottom:12px}
+  #desk button.goAll{min-height:38px;padding:0 14px;font-size:15px}
+  #desk button.add{min-height:39px;padding:0 15px 0 12px;font-size:16px}
+  #desk .library a.visitLink{padding:0 9px;font-size:14px}
+  #desk .editor .form{gap:16px}
+  #desk .tools{justify-content:space-between;gap:2px;padding:2px 7px}
+  #desk .tools>i{margin:0 2px}
+  #desk .tools>button,#desk .tools .typeButton{height:40px}
+  #desk .writing .ProseMirror{min-height:min(106px,var(--writing-room,106px))}
+  #desk .reader .instructionText{font-size:18px}
+}
+@media(max-width:380px){
+  #desk .library .guideRow{margin-left:11px;padding-right:10px;gap:1px}
+  #desk .selectGuide{gap:9px;font-size:16.5px}
+  #desk button.add{font-size:15px;min-height:38px;padding:0 12px 0 10px;gap:3px}
+  #desk button.goAll{padding:0 12px}
+  #desk .tools{padding:2px 4px;gap:1px}
+  #desk .tools>i{margin:0 1px}
+  #desk .tools .typeButton{padding:0 5px}
+}
+@media print{
+  #desk .reader .instructionText{font-size:13pt}
+  #desk .reader .instructionText :is(h2,h3){break-after:avoid}
+  #desk .reader .instructionText :is(ol,ul) li{break-inside:avoid}
+  #desk .reader .instructionText p{orphans:2;widows:2}
+}
+#desk{font-family:SF,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;scroll-margin-top:28px;display:block;min-width:0;margin-top:40px}
+#desk .wrap{padding:0;width:100%;margin:0}
+#desk .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px}
+#desk .makerTop,#desk .makerTools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#desk .makerTop{padding:0 0 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#desk .makerTop h2{font-size:24px;letter-spacing:-.025em}
+#desk .makerTools button{font-size:16px;min-height:41px;white-space:nowrap}
+#desk .library{max-width:none;margin-top:22px}
+#desk .controls .listHeading{min-height:43px;margin-bottom:23px}
+#desk .controls .listHeading h3{font-size:22px}
+#desk .listHeading>span{font-size:15px;color:#56565a;font-weight:500;margin-right:82px}
+#desk .paper{letter-spacing:0}
+#desk .projectTools{margin:26px 0 0;justify-content:flex-start;gap:36px}
+#desk .actions{margin-top:20px;padding-top:20px}
+#desk .previewHeading h2{font-size:22px}
+#desk .paperInfo{background:none}
+#desk .projectTools button{font-weight:500}
+#desk .field h3{font-weight:600}
+#desk .selectionCircle:has(input:disabled){opacity:.36}
+#desk .selectGuide:has(input:disabled){cursor:default}
+#desk .seg button{line-height:1.2}
+#desk .previewHeading .seg>button{font-size:16px}
+#desk .editor .dialogFoot .primary{min-width:120px}
+#desk .editor .form[disabled]{opacity:.75}
+#desk .stage .paper:not(.singleLabel){max-width:100%}
+#desk .rowName span{max-width:100%}
+#desk .enlarged{margin:auto}
+#desk button.add,#desk button.goAll{border-radius:999px}
+#desk .editor *{box-sizing:border-box}
+#desk .editor .form textarea{font:inherit;font-size:17px;font-weight:400}
+#desk .editor .instructionText li{margin:0}
+#desk .editor .mini ol,#desk .editor .mini ul{list-style-position:outside}
+#desk .editor .dialogHead h2{padding:0}
+body:has(#desk dialog[open]){overflow:hidden}
+@media(max-width:1180px){
+ #desk .workspace{column-gap:28px;grid-template-columns:minmax(356px,1fr) minmax(0,1fr)}
+}
+@media(min-width:851px) and (max-width:1050px){
+ #desk .rowName .rowIcon{display:none}
+ #desk .previewHeading h2{font-size:20px}
+ #desk .previewHeading .seg{max-width:160px}
+ #desk .guideRow{margin-left:12px;gap:4px}
+ #desk .counter{min-width:94px}
+ #desk .rowName{font-size:16px}
+ #desk .download{font-size:16px;padding:0 16px;gap:10px}
+ #desk .desktopTotal{font-size:14px}
+ #desk .stage{aspect-ratio: .79;padding:20px 6.5% 33px}
+}
+@media(max-width:850px){
+ #desk{margin-top:25px}
+ #desk .wrap{max-width:600px;margin:auto}
+ #desk .makerTop{gap:8px;padding-bottom:14px}
+ #desk .makerTop h2{font-size:21px}
+ #desk .makerTools{gap:8px}
+ #desk .makerTools button{font-size:14px;min-height:38px;padding:0 13px;gap:4px}
+ #desk .makerTools button svg{height:16px;width:16px}
+ #desk .workspace{display:flex}
+ #desk .previewHeading h2{font-size:19px}
+ #desk .actions{margin-top:10px;padding:0}
+ #desk .projectTools{justify-content:space-between;gap:10px;margin:10px 0 0}
+ #desk .projectTools button{font-size:15px;gap:5px}
+ #desk .paperInfo{gap:7px}
+ #desk .paperInfo span{font-size:13px}
+ #desk .settingSummary{min-height:58px}
+ #desk .editor .dialogFoot .primary{min-height:46px}
+}
+@media(max-width:421px){
+ #desk .makerTop h2{font-size:19px}
+ #desk .makerTools button{padding:0 10px;font-size:14px}
+ #desk .makerTools button.goAll svg{display:none}
+}
+@media(max-width:374px){
+ #desk .makerTools button{padding:0 9px}
+ #desk .makerTools button svg{display:none}
+ #desk .rowName .rowIcon{display:none}
+ #desk .makerTop h2{font-size:17px}
+ #desk .rowName{font-size:15px}
+ #desk .counter{min-width:92px}
+ #desk .counter input{width:28px}
+ #desk .cross{width:27px}
+ #desk .paperInfo span{font-size:12px}
+ #desk .previewHeading .seg{max-width:145px}
+ #desk .previewHeading h2{font-size:17px}
+ #desk .projectTools button{font-size:14px}
+ #desk .projectTools button svg{width:16px}
+}
