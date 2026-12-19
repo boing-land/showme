@@ -1,8 +1,8 @@
-<p align="center"><a href="https://boing.land/showme/"><img src="docs/logo.svg" alt="ShowMe" height="72"></a></p>
+<p align="center"><a href="https://unfunded.ai/showme/"><img src="docs/logo.svg" alt="ShowMe" height="72"></a></p>
 
 <h1 align="center">ShowMe</h1>
 <p align="center"><b>A little QR label for anything you’re tired of explaining.</b></p>
-<p align="center"><a href="https://boing.land/showme/"><b>boing.land/showme</b></a> · <a href="https://boing.land/showme/setup/">How to use it</a></p>
+<p align="center"><a href="https://unfunded.ai/showme/"><b>unfunded.ai/showme</b></a> · <a href="https://unfunded.ai/showme/setup/">How to use it</a></p>
 
 ---
 
@@ -29,8 +29,8 @@ Choose **Save project** before leaving. Each visit starts fresh. On a shared dev
 
 ## License
 
-Free for personal use under the [PolyForm Noncommercial license](LICENSE). See [third-party notices](THIRD-PARTY.txt) and [boing.land/license](https://boing.land/license/).
+Free for personal use under the [PolyForm Noncommercial license](LICENSE). See [third-party notices](THIRD-PARTY.txt) and [unfunded.ai/license](https://unfunded.ai/license/).
 
 ---
 
-<p align="center">Made at <a href="https://boing.land"><b>boing.land</b></a> · free apps, with open code</p>
+<p align="center">Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a> · free apps, with open code</p>
